@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frontend Performance Optimization — Demos</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-hover: #21253a;
+      --border: #2a2d3e;
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --cyan: #06b6d4;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 80px;
+    }
+
+    /* Header */
+    .hero {
+      text-align: center;
+      padding: 72px 24px 56px;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, #312e81 0%, transparent 70%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      background: rgba(99,102,241,.12);
+      border: 1px solid rgba(99,102,241,.3);
+      border-radius: 100px;
+      padding: 4px 14px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent-light);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Grid */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 48px 0 24px;
+    }
+
+    .section-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .section-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0 0, rgba(99,102,241,.08), transparent 60%);
+      opacity: 0;
+      transition: opacity .3s;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      border-color: rgba(99,102,241,.45);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,.4);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-number {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      color: var(--accent-light);
+      background: rgba(99,102,241,.15);
+      border: 1px solid rgba(99,102,241,.25);
+      border-radius: 6px;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 100px;
+      border: 1px solid;
+    }
+
+    .tag-green  { color: var(--green);  border-color: rgba(34,197,94,.3);  background: rgba(34,197,94,.08); }
+    .tag-yellow { color: var(--yellow); border-color: rgba(234,179,8,.3);  background: rgba(234,179,8,.08); }
+    .tag-cyan   { color: var(--cyan);   border-color: rgba(6,182,212,.3);  background: rgba(6,182,212,.08); }
+    .tag-red    { color: var(--red);    border-color: rgba(239,68,68,.3);  background: rgba(239,68,68,.08); }
+    .tag-purple { color: var(--accent-light); border-color: rgba(129,140,248,.3); background: rgba(129,140,248,.08); }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #f1f5f9;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .card-concepts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .concept {
+      font-size: 11px;
+      color: #94a3b8;
+      background: rgba(255,255,255,.05);
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all .2s;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-light);
+      border-color: var(--accent-light);
+      box-shadow: 0 0 16px rgba(99,102,241,.4);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: #475569;
+      background: rgba(255,255,255,.04);
+    }
+
+    .btn-disabled {
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      cursor: not-allowed;
+      opacity: .6;
+    }
+
+    /* Category dividers */
+    .category-rendering .card { --glow: rgba(34,197,94,.08); }
+    .category-js .card        { --glow: rgba(234,179,8,.08); }
+    .category-network .card   { --glow: rgba(6,182,212,.08); }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 24px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    footer a { color: var(--accent-light); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      .stats { gap: 24px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Frontend Performance
+    </div>
+    <h1>Optimization Techniques</h1>
+    <p>10 hands-on demos covering rendering, JavaScript, and network performance optimization.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value">10</div>
+        <div class="stat-label">Demos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">3</div>
+        <div class="stat-label">Categories</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">Vue&nbsp;+&nbsp;Vite</div>
+        <div class="stat-label">Stack</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Rendering -->
+    <div class="section-header">
+      <h2>Rendering</h2>
+    </div>
+    <div class="grid category-rendering">
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">01</span>
+          <div class="card-tags">
+            <span class="tag tag-green">HTML/CSS/JS</span>
+          </div>
+        </div>
+        <div class="card-title">Critical Rendering Path</div>
+        <div class="card-desc">Understand how browsers parse HTML, build the DOM &amp; CSSOM, compute the Render Tree, and perform Layout + Paint steps.</div>
+        <div class="card-concepts">
+          <span class="concept">DOM</span>
+          <span class="concept">CSSOM</span>
+          <span class="concept">Reflow</span>
+          <span class="concept">Repaint</span>
+          <span class="concept">Layers</span>
+        </div>
+        <div class="card-actions">
+          <a href="./1. CRP/index.html" class="btn btn-primary">Open Demo →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">09</span>
+          <div class="card-tags">
+            <span class="tag tag-green">HTML/CSS</span>
+          </div>
+        </div>
+        <div class="card-title">Critical CSS</div>
+        <div class="card-desc">Inline above-the-fold CSS to unblock rendering and lazily load the rest, dramatically improving First Contentful Paint.</div>
+        <div class="card-concepts">
+          <span class="concept">FCP</span>
+          <span class="concept">Inline CSS</span>
+          <span class="concept">Lazy CSS</span>
+          <span class="concept">Render Blocking</span>
+        </div>
+        <div class="card-actions">
+          <a href="./9. Critical CSS/index.html" class="btn btn-primary">Open Demo →</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- JavaScript -->
+    <div class="section-header">
+      <h2>JavaScript</h2>
+    </div>
+    <div class="grid category-js">
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">03</span>
+          <div class="card-tags">
+            <span class="tag tag-yellow">Vue 3</span>
+            <span class="tag tag-purple">Vite</span>
+          </div>
+        </div>
+        <div class="card-title">Code Splitting</div>
+        <div class="card-desc">Split your bundle into smaller chunks loaded on demand — via route-level lazy imports and async components with Suspense.</div>
+        <div class="card-concepts">
+          <span class="concept">Dynamic import()</span>
+          <span class="concept">defineAsyncComponent</span>
+          <span class="concept">Vue Router</span>
+          <span class="concept">Bundle Analyzer</span>
+        </div>
+        <div class="card-actions">
+          <a href="./3.Code Split/dist/index.html" class="btn btn-primary">Open Demo →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">04</span>
+          <div class="card-tags">
+            <span class="tag tag-yellow">Vite</span>
+            <span class="tag tag-purple">Rollup</span>
+          </div>
+        </div>
+        <div class="card-title">Tree Shaking</div>
+        <div class="card-desc">Eliminate dead code from your bundles. Only the functions you actually import are included in the final build.</div>
+        <div class="card-concepts">
+          <span class="concept">ES Modules</span>
+          <span class="concept">Dead Code</span>
+          <span class="concept">Bundle Size</span>
+          <span class="concept">Visualizer</span>
+        </div>
+        <div class="card-actions">
+          <a href="./4. Tree Shaking/dist/index.html" class="btn btn-primary">Open Demo →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">07</span>
+          <div class="card-tags">
+            <span class="tag tag-yellow">Vue 2</span>
+            <span class="tag tag-yellow">Vue 3</span>
+          </div>
+        </div>
+        <div class="card-title">Async &amp; Defer</div>
+        <div class="card-desc">Compare normal, async, and defer script loading. See how each strategy affects parse blocking and execution order.</div>
+        <div class="card-concepts">
+          <span class="concept">async</span>
+          <span class="concept">defer</span>
+          <span class="concept">Parse Blocking</span>
+          <span class="concept">DOMContentLoaded</span>
+        </div>
+        <div class="card-actions">
+          <a href="./7. Async Defer/vue3-app/dist/index.html" class="btn btn-primary">Vue 3 →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">10</span>
+          <div class="card-tags">
+            <span class="tag tag-red">Perf</span>
+            <span class="tag tag-yellow">JS</span>
+          </div>
+        </div>
+        <div class="card-title">Long Tasks</div>
+        <div class="card-desc">Break up long-running JavaScript tasks (&gt;50ms) to keep the main thread responsive using task scheduling and Web Workers.</div>
+        <div class="card-concepts">
+          <span class="concept">Main Thread</span>
+          <span class="concept">setTimeout</span>
+          <span class="concept">Web Workers</span>
+          <span class="concept">INP</span>
+          <span class="concept">Scheduler API</span>
+        </div>
+        <div class="card-actions">
+          <a href="./10. Long Task/index.html" class="btn btn-primary">Open Demo →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">02</span>
+          <div class="card-tags">
+            <span class="tag tag-yellow">Node.js</span>
+            <span class="tag tag-green">Express</span>
+          </div>
+        </div>
+        <div class="card-title">Blocking Resources</div>
+        <div class="card-desc">Visualize how render-blocking scripts and stylesheets delay page display. Run the local server to simulate slow resources.</div>
+        <div class="card-concepts">
+          <span class="concept">Render Blocking</span>
+          <span class="concept">Script Order</span>
+          <span class="concept">CSS Loading</span>
+        </div>
+        <div class="card-actions">
+          <span class="btn btn-disabled" title="Requires local Express server">Needs Server</span>
+          <a href="./2. Blocking Resource/index.html" class="btn btn-ghost">View HTML →</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Network -->
+    <div class="section-header">
+      <h2>Network &amp; Assets</h2>
+    </div>
+    <div class="grid category-network">
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">05</span>
+          <div class="card-tags">
+            <span class="tag tag-cyan">Nginx</span>
+            <span class="tag tag-cyan">Docker</span>
+          </div>
+        </div>
+        <div class="card-title">Compression (Gzip / Brotli)</div>
+        <div class="card-desc">Configure Nginx to serve gzip-compressed assets. See up to 70% size reduction on text files like HTML, CSS, and JS.</div>
+        <div class="card-concepts">
+          <span class="concept">Gzip</span>
+          <span class="concept">Brotli</span>
+          <span class="concept">Nginx</span>
+          <span class="concept">Transfer Size</span>
+        </div>
+        <div class="card-actions">
+          <span class="btn btn-disabled" title="Requires Docker + Nginx">Needs Docker</span>
+          <a href="./5. Compress/public/index.html" class="btn btn-ghost">View HTML →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">06</span>
+          <div class="card-tags">
+            <span class="tag tag-green">HTML/JS</span>
+          </div>
+        </div>
+        <div class="card-title">Lazy Loading</div>
+        <div class="card-desc">Defer off-screen images using the native <code>loading="lazy"</code> attribute and the IntersectionObserver API.</div>
+        <div class="card-concepts">
+          <span class="concept">loading="lazy"</span>
+          <span class="concept">IntersectionObserver</span>
+          <span class="concept">LCP</span>
+          <span class="concept">Bandwidth</span>
+        </div>
+        <div class="card-actions">
+          <a href="./6. Lazy Loading/index.html" class="btn btn-primary">Open Demo →</a>
+          <a href="./6. Lazy Loading/native-lazy/index.html" class="btn btn-ghost">Native →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">08</span>
+          <div class="card-tags">
+            <span class="tag tag-cyan">HTML</span>
+            <span class="tag tag-green">Node.js</span>
+          </div>
+        </div>
+        <div class="card-title">Preload &amp; Prefetch</div>
+        <div class="card-desc">Use resource hints to fetch critical assets early or prefetch resources for future navigations, reducing perceived latency.</div>
+        <div class="card-concepts">
+          <span class="concept">rel="preload"</span>
+          <span class="concept">rel="prefetch"</span>
+          <span class="concept">dns-prefetch</span>
+          <span class="concept">Priority</span>
+        </div>
+        <div class="card-actions">
+          <a href="./8. Preload Prefetch/index.html" class="btn btn-primary">Open Demo →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <p>Frontend Optimization Demos &mdash; open each demo in DevTools for best results.</p>
+  </footer>
+
+</body>
+</html>

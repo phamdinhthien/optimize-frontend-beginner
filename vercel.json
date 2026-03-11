@@ -1,0 +1,5 @@
+{
+  "buildCommand": "node build.js",
+  "outputDirectory": ".",
+  "installCommand": "echo 'no root install needed'"
+}

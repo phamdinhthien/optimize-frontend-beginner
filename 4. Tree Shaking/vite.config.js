@@ -3,10 +3,11 @@ import { visualizer } from 'rollup-plugin-visualizer'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  base: './',
   plugins: [
     visualizer({
       filename: 'dist/stats-treeshaking.html',
-      open: true,
+      open: false,
       gzipSize: true,
       brotliSize: true,
     })
