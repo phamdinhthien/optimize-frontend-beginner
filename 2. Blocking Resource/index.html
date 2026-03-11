@@ -1,61 +1,62 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Demo Critical Rendering Path</title>
-    <link rel="stylesheet" href="http://localhost:3000/style.css">
-    <script src="http://localhost:3000/script.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blocking Resources — Demo</title>
+  <link rel="stylesheet" href="../demo-shared.css" />
+  <!-- These resources block rendering — start the resource server first -->
+  <link rel="stylesheet" href="http://localhost:3000/style.css">
+  <script src="http://localhost:3000/script.js"></script>
 </head>
 <body>
-    <header class="header">
-        <h1>Demo Critical Rendering Path</h1>
-        <p>Sử dụng DevTools để quan sát CRP!</p>
-    </header>
 
-    <main class="main-content">
-        <section class="intro">
-            <h2>Browser Rendering Pipeline:</h2>
-            <ol>
-                <li><strong>Parse HTML</strong> → Chuyển đổi HTML thành <strong>DOM</strong></li>
-                <li><strong>Parse CSS</strong> → Chuyển đổi CSS thành <strong>CSSOM</strong></li>
-                <li><strong>Render Tree</strong> → Kết hợp DOM và CSSOM</li>
-                <li><strong>Layout</strong> → Tính toán vị trí, kích thước (Box Model)</li>
-                <li><strong>Paint</strong> → Xác định cách vẽ các phần tử</li>
-                <li><strong>Layerize</strong> → Tạo Layer Tree</li>
-                <li><strong>Commit</strong> → Chuyển thông tin xuống Compositor Thread</li>
-                <li><strong>Compositor Thread</strong> → GPU process vẽ lên màn hình</li>
-            </ol>
-        </section>
+<nav class="demo-nav">
+  <a href="../index.html" class="back">← Back</a>
+  <span class="nav-title">Blocking Resources</span>
+  <span class="nav-badge">02 · JavaScript</span>
+</nav>
 
-        <section class="demo-section">
-            <h2>Demo Elements</h2>
-            <div class="box-container">
-                <div class="box box-1" id="box1">Box 1</div>
-                <div class="box box-2" id="box2">Box 2</div>
-                <div class="box box-3" id="box3">Box 3</div>
-            </div>            
-            <div class="controls">
-                <button onclick="triggerReflow()">Trigger Reflow</button>
-                <button onclick="triggerRepaint()">Trigger Repaint</button>
-                <button onclick="addElement()">Add Element</button>
-            </div>
-        </section>
+<div class="demo-container">
+  <div class="demo-hero">
+    <h1>Blocking Resources</h1>
+    <p>See how render-blocking scripts and stylesheets delay page display.</p>
+  </div>
 
-        <section class="pipeline-details">
-            <h2>Quan sát với DevTools:</h2>
-            <ul>
-                <li><strong>Performance Tab:</strong> Xem timeline rendering pipeline</li>
-                <li><strong>Network Tab:</strong> Quan sát thứ tự tải HTML, CSS, JS</li>
-                <li><strong>Rendering Tab:</strong> Highlight layout, paint, composite layers</li>
-            </ul>
-        </section>
-    </main>
+  <div class="tip">
+    <span>⚠️</span>
+    <span>This demo requires the local Express server. Run <code>cd "2. Blocking Resource/resource-server" && npm install && node server.js</code> then reload this page.</span>
+  </div>
 
-    <footer class="footer">
-        <p>© 2025 - Demo CRP cho DevTools</p>
-    </footer>
+  <div class="section">
+    <h2>How to Test</h2>
+    <ol class="steps">
+      <li>Start the resource server (<code>node server.js</code> in <code>resource-server/</code>)</li>
+      <li>Open DevTools → <strong>Network tab</strong>, disable cache</li>
+      <li>Reload this page and observe the waterfall</li>
+      <li>Notice how the external CSS and JS block HTML parsing until they finish loading</li>
+      <li>Compare load time with and without the blocking resources</li>
+    </ol>
+  </div>
 
-    
+  <div class="section">
+    <h2>Browser Rendering Pipeline</h2>
+    <ul class="bullets">
+      <li><strong>Render-blocking CSS</strong> — Browser must download and parse all CSS before constructing the Render Tree</li>
+      <li><strong>Parser-blocking JS</strong> — A <code>&lt;script&gt;</code> without <code>async</code>/<code>defer</code> halts HTML parsing until the script executes</li>
+      <li><strong>Solution</strong> — Use <code>async</code>/<code>defer</code> for scripts, inline critical CSS, and lazy-load non-critical styles</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>DevTools Tips</h2>
+    <ul class="bullets">
+      <li><strong>Network tab → Waterfall</strong> — Look for long grey bars before DOMContentLoaded fires</li>
+      <li><strong>Performance tab</strong> — Record page load and inspect Parse HTML, Evaluate Script events</li>
+      <li><strong>Coverage tab</strong> — Find unused CSS/JS that shouldn't block render</li>
+    </ul>
+  </div>
+</div>
+
 </body>
 </html>

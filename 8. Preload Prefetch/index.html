@@ -1,51 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Preload vs Prefetch Demo</title>
-    
-    <link rel="preload" as="image" href="http://localhost:3000/image_1.jpg">
-    <link rel="prefetch" as="image" href="http://localhost:3000/image_2.jpg">
-    <link rel="stylesheet" href="http://localhost:3000/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preload & Prefetch — Demo</title>
+  <link rel="stylesheet" href="../demo-shared.css" />
+
+  <!-- Resource hints — observe these in DevTools Network tab -->
+  <link rel="preload" as="image" href="http://localhost:3000/image_1.jpg">
+  <link rel="prefetch" as="image" href="http://localhost:3000/image_2.jpg">
+  <link rel="stylesheet" href="http://localhost:3000/style.css">
 </head>
 <body>
-    <div class="explanation">
-        <h2>Preload vs Prefetch Demo</h2>
-        <p><strong>Preload:</strong> Image 1 is preloaded because we need it immediately (check network tab)</p>
-        <p><strong>Prefetch:</strong> Image 2 is prefetched because we might need it later (check network tab)</p>
+
+<nav class="demo-nav">
+  <a href="../index.html" class="back">← Back</a>
+  <span class="nav-title">Preload &amp; Prefetch</span>
+  <span class="nav-badge">08 · Network</span>
+</nav>
+
+<div class="demo-container">
+  <div class="demo-hero">
+    <h1>Preload &amp; Prefetch</h1>
+    <p>Use resource hints to control when and how the browser fetches assets.</p>
+  </div>
+
+  <div class="tip">
+    <span>⚠️</span>
+    <span>This demo requires the local resource server. Run <code>cd "8. Preload Prefetch/resource-server" && npm install && node server.js</code> then reload.</span>
+  </div>
+
+  <div class="two-col" style="margin-bottom:14px">
+    <div class="section" style="margin-bottom:0;border-left:3px solid var(--accent)">
+      <h2>Preload</h2>
+      <p style="margin-bottom:10px"><code>rel="preload"</code> — fetch this resource NOW, it's needed for the current page.</p>
+      <ul class="bullets">
+        <li>High priority fetch</li>
+        <li>Does not block parser</li>
+        <li>Best for critical assets: fonts, hero images, key scripts</li>
+      </ul>
     </div>
-
-    <div class="instructions">
-        <h3>How to test:</h3>
-        <ol>
-            <li>Open DevTools (F12) and go to Network tab</li>
-            <li>Clear the network log (🚫)</li>
-            <li>Refresh the page</li>
-            <li>Observe: First image loads with high priority (preload)</li>
-            <li>Second image loads with low priority (prefetch)</li>
-            <li>Click the button below to switch images</li>
-        </ol>
+    <div class="section" style="margin-bottom:0;border-left:3px solid var(--cyan)">
+      <h2>Prefetch</h2>
+      <p style="margin-bottom:10px"><code>rel="prefetch"</code> — fetch this resource when idle, it may be needed later.</p>
+      <ul class="bullets">
+        <li>Low priority fetch</li>
+        <li>Cached for future navigations</li>
+        <li>Best for next-page resources</li>
+      </ul>
     </div>
+  </div>
 
-    <div id="section1" class="container"></div>
-    <div id="section2" class="container"></div>
+  <div class="section">
+    <h2>How to Test</h2>
+    <ol class="steps">
+      <li>Start the resource server (<code>node server.js</code>)</li>
+      <li>Open DevTools → <strong>Network tab</strong>, clear the log</li>
+      <li>Reload this page</li>
+      <li>Observe: Image 1 loads with <strong>High</strong> priority (preload)</li>
+      <li>Image 2 loads with <strong>Low</strong> priority (prefetch)</li>
+      <li>Click "Toggle Images" to use the prefetched image instantly</li>
+    </ol>
+  </div>
 
-    <button onclick="toggleImages()">Toggle Images</button>
+  <div class="section">
+    <h2>Image Demo</h2>
+    <div id="section1"></div>
+    <div id="section2" style="display:none"></div>
+    <div class="btn-group" style="margin-top:14px">
+      <button class="btn btn-primary" onclick="toggleImages()">Toggle Images</button>
+    </div>
+  </div>
 
-    <script>
-        function toggleImages() {
-            const section1 = document.getElementById('section1');
-            const section2 = document.getElementById('section2');
+  <div class="section">
+    <h2>Other Resource Hints</h2>
+    <ul class="bullets">
+      <li><code>dns-prefetch</code> — resolve DNS for external domains early</li>
+      <li><code>preconnect</code> — open TCP connection + TLS handshake in advance</li>
+      <li><code>modulepreload</code> — preload ES module scripts and their dependencies</li>
+    </ul>
+  </div>
+</div>
 
-            if (section1.style.display === 'none') {
-                section1.style.display = 'block';
-                section2.style.display = 'none';
-            } else {
-                section1.style.display = 'none';
-                section2.style.display = 'block';
-            }
-        }
-    </script>
+<script>
+  function toggleImages() {
+    const s1 = document.getElementById('section1');
+    const s2 = document.getElementById('section2');
+    if (s1.style.display === 'none') {
+      s1.style.display = 'block'; s2.style.display = 'none';
+    } else {
+      s1.style.display = 'none'; s2.style.display = 'block';
+    }
+  }
+</script>
 </body>
 </html>

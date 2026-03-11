@@ -1,143 +1,122 @@
 <template>
   <div class="home">
-    <!-- <div class="home"> -->
     <div class="hero">
-      <h1>Chào mừng đến với Vue3 Code Split Demo</h1>
-      <p class="hero-text">
-        Đây là trang chủ được tải bằng lazy loading. 
-        Mở DevTools > Network để xem các chunk được tải riêng biệt.
-      </p>
+      <div class="hero-badge">Script loaded with <code>defer</code> — check DevTools Network tab</div>
+      <h1>Async &amp; Defer</h1>
+      <p>Control when scripts download and execute relative to HTML parsing. This Vue app is loaded with <code>defer</code> by default via Vite.</p>
     </div>
 
-    <div class="features">
-      <h2>Tính năng Code Splitting</h2>
-      <div class="feature-grid">
-        <div class="feature-card">
-          <h3>🚀 Router Code Split</h3>
-          <p>Các route được tải riêng biệt khi người dùng truy cập</p>
-        </div>
-        <div class="feature-card">
-          <h3>📦 Component Code Split</h3>
-          <p>Component được tải async khi cần thiết</p>
-        </div>
-        <div class="feature-card">
-          <h3>⚡ Tăng Performance</h3>
-          <p>Giảm thời gian tải trang ban đầu</p>
-        </div>
+    <div class="section-label">Script Loading Strategies</div>
+    <div class="feature-grid">
+      <div class="feature-card card-red">
+        <div class="feature-icon">🚫</div>
+        <h3>Normal (Blocking)</h3>
+        <p>Pauses HTML parsing until the script downloads and executes. Delays everything.</p>
+        <div class="feature-code">&lt;script src="..."&gt;</div>
       </div>
+      <div class="feature-card card-yellow">
+        <div class="feature-icon">⚡</div>
+        <h3>Async</h3>
+        <p>Downloads in parallel, executes immediately when ready — may run before DOM is ready.</p>
+        <div class="feature-code">&lt;script async src="..."&gt;</div>
+      </div>
+      <div class="feature-card card-green">
+        <div class="feature-icon">✓</div>
+        <h3>Defer</h3>
+        <p>Downloads in parallel, executes after HTML is fully parsed — in document order.</p>
+        <div class="feature-code">&lt;script defer src="..."&gt;</div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <span>💡</span>
+      <div>
+        <strong>How to test:</strong> Open DevTools → Network tab → reload the page. Notice the external <code>script.js</code> from <code>localhost:3000</code> and its relationship to the Vue app bundle loading. Check the Waterfall view for timing.
+      </div>
+    </div>
+
+    <div class="compare-table">
+      <div class="table-heading">Quick Comparison</div>
+      <table>
+        <thead>
+          <tr><th>Strategy</th><th>Blocks Parser</th><th>Execution Order</th><th>Best For</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>normal</code></td><td class="bad">Yes</td><td>Immediately</td><td>Avoid in &lt;head&gt;</td></tr>
+          <tr><td><code>async</code></td><td class="good">No</td><td>ASAP after download</td><td>Independent scripts</td></tr>
+          <tr><td><code>defer</code></td><td class="good">No</td><td>After DOM ready, in order</td><td>Most scripts</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </template>
 
 <style scoped>
-.home {
-  padding: 2rem 0;
-}
+.home { padding: 8px 0 40px; }
 
 .hero {
-  text-align: center;
-  margin-bottom: 4rem;
-  padding: 3rem 2rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 40px 32px; margin-bottom: 24px; text-align: center;
 }
-
+.hero-badge {
+  display: inline-block; font-size: 12px; color: var(--accent-light);
+  background: rgba(99,102,241,.12); border: 1px solid rgba(99,102,241,.25);
+  border-radius: 100px; padding: 3px 12px; margin-bottom: 16px;
+}
 .hero h1 {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
+  font-size: clamp(24px, 4vw, 38px); font-weight: 800; letter-spacing: -.02em;
+  color: #f1f5f9; margin-bottom: 12px;
+}
+.hero p { font-size: 15px; color: var(--muted); max-width: 520px; margin: 0 auto; }
+
+.section-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--muted); margin-bottom: 12px;
 }
 
-.hero-text {
-  font-size: 1.2rem;
-  opacity: 0.9;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.features {
-  margin-bottom: 4rem;
-}
-
-.features h2 {
-  text-align: center;
-  margin-bottom: 2rem;
-  color: #2c3e50;
-}
-
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
-}
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
 
 .feature-card {
-  background: white;
-  padding: 2rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  text-align: center;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px; transition: transform .2s;
+}
+.feature-card:hover { transform: translateY(-2px); }
+.feature-card.card-red  { border-color: rgba(239,68,68,.25);  background: rgba(239,68,68,.04); }
+.feature-card.card-yellow { border-color: rgba(234,179,8,.25); background: rgba(234,179,8,.04); }
+.feature-card.card-green  { border-color: rgba(34,197,94,.25);  background: rgba(34,197,94,.04); }
+
+.feature-icon { font-size: 1.4rem; margin-bottom: 10px; }
+.feature-card h3 { font-size: 15px; font-weight: 700; color: #f1f5f9; margin-bottom: 8px; }
+.feature-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin-bottom: 12px; }
+.feature-code {
+  font-family: 'Cascadia Code','Fira Code',Consolas,monospace; font-size: 11px;
+  background: rgba(255,255,255,.06); border-radius: 5px; padding: 5px 9px;
+  color: var(--accent-light); display: inline-block;
 }
 
-.feature-card h3 {
-  font-size: 1.3rem;
-  margin-bottom: 1rem;
-  color: #2c3e50;
+.tip-box {
+  display: flex; gap: 12px; background: rgba(99,102,241,.08);
+  border: 1px solid rgba(99,102,241,.2); border-radius: var(--radius);
+  padding: 16px 20px; font-size: 14px; color: var(--text-2); margin-bottom: 20px;
 }
+.tip-box strong { color: var(--text); }
 
-.feature-card p {
-  color: #666;
-  line-height: 1.6;
+.compare-table { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.table-heading {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--accent-light); padding: 14px 16px; border-bottom: 1px solid var(--border);
 }
-
-.demo-section {
-  text-align: center;
-  background: white;
-  padding: 3rem 2rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th {
+  text-align: left; padding: 10px 16px; background: rgba(255,255,255,.03);
+  color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
 }
+td { padding: 10px 16px; border-top: 1px solid rgba(255,255,255,.04); color: var(--text-2); }
+td.good { color: var(--green); font-weight: 600; }
+td.bad  { color: var(--red);   font-weight: 600; }
 
-.demo-section h2 {
-  margin-bottom: 2rem;
-  color: #2c3e50;
-}
-
-.demo-actions {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.btn {
-  padding: 0.8rem 1.5rem;
-  border: none;
-  border-radius: 6px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s;
-  text-decoration: none;
-  display: inline-block;
-}
-
-.btn-primary {
-  background: #42b883;
-  color: white;
-}
-
-.btn-primary:hover {
-  background: #369870;
-  transform: translateY(-2px);
-}
-
-.btn-secondary {
-  background: #e74c3c;
-  color: white;
-}
-
-.btn-secondary:hover {
-  background: #c0392b;
-  transform: translateY(-2px);
+code {
+  font-family: 'Cascadia Code','Fira Code',Consolas,monospace; font-size: .85em;
+  background: rgba(255,255,255,.08); border-radius: 4px; padding: 1px 5px; color: var(--accent-light);
 }
 </style>

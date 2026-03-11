@@ -1,158 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Long Task Optimization Demo</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .tab {
-            padding: 10px 20px;
-            border: none;
-            background: #ddd;
-            cursor: pointer;
-            border-radius: 4px;
-        }
-
-        .tab.active {
-            background: #007bff;
-            color: white;
-        }
-
-        .tab-content {
-            display: none;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        .metrics {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .metric {
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 4px;
-            text-align: center;
-        }
-
-        .counter {
-            font-size: 24px;
-            margin: 20px 0;
-            color: #007bff;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 20px;
-            background: #f0f0f0;
-            border-radius: 10px;
-            overflow: hidden;
-            margin: 10px 0;
-        }
-
-        .progress {
-            width: 0%;
-            height: 100%;
-            background: #28a745;
-            transition: width 0.3s;
-        }
-
-        button {
-            padding: 10px 20px;
-            background: #28a745;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        button:disabled {
-            background: #cccccc;
-            cursor: not-allowed;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Long Task Optimization — Demo</title>
+  <link rel="stylesheet" href="../demo-shared.css" />
+  <style>
+    .metric-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 12px; margin-bottom: 16px; }
+    .metric { background: var(--surface-2,#21253a); border: 1px solid var(--border); border-radius: 8px; padding: 14px; text-align: center; }
+    .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    .metric-value { font-size: 20px; font-weight: 700; color: var(--accent-light); }
+  </style>
 </head>
 <body>
-    <h1>Long Task Optimization Demo</h1>
-    
-    <div class="tabs">
-        <button class="tab active" data-tab="unoptimized">Unoptimized</button>
-        <button class="tab" data-tab="worker">Web Worker</button>
-        <button class="tab" data-tab="split">Task Splitting</button>
-    </div>
 
-    <div class="metrics">
-        <div class="metric">
-            <div>Task Duration</div>
-            <div id="duration">0ms</div>
-        </div>
-        <div class="metric">
-            <div>Status</div>
-            <div id="status">Ready</div>
-        </div>
-    </div>
+<nav class="demo-nav">
+  <a href="../index.html" class="back">← Back</a>
+  <span class="nav-title">Long Task Optimization</span>
+  <span class="nav-badge">10 · JavaScript</span>
+</nav>
 
-    <div class="tab-content active" id="unoptimized">
-        <h2>Unoptimized Version</h2>
-        <p>This version calculates sum of squares from 1 to N directly on the main thread. Notice how the counter animation freezes during processing.</p>
-        <button id="run-unoptimized">Process Data</button>
-        <div class="progress-bar">
-            <div class="progress" id="progress-unoptimized"></div>
-        </div>
-    </div>
+<div class="demo-container">
+  <div class="demo-hero">
+    <h1>Long Task Optimization</h1>
+    <p>Break up JavaScript tasks &gt;50ms to keep the main thread responsive and improve INP.</p>
+  </div>
 
-    <div class="tab-content" id="worker">
-        <h2>Web Worker Version</h2>
-        <p>This version moves the calculation to a background thread using Web Worker. The UI remains responsive during processing.</p>
-        <button id="run-worker">Process Data</button>
-        <div class="progress-bar">
-            <div class="progress" id="progress-worker"></div>
-        </div>
-    </div>
+  <div class="tip">
+    <span>💡</span>
+    <span>Open <strong>DevTools → Performance tab</strong>, start recording, click "Process Data", then stop recording. Look for red-flagged Long Tasks in the timeline.</span>
+  </div>
 
-    <div class="tab-content" id="split">
-        <h2>Task Splitting Version</h2>
-        <p>This version breaks the calculation into smaller chunks (100 items each) and uses setTimeout to maintain UI responsiveness.</p>
-        <button id="run-split">Process Data</button>
-        <div class="progress-bar">
-            <div class="progress" id="progress-split"></div>
-        </div>
-    </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="unoptimized">Unoptimized</button>
+    <button class="tab" data-tab="worker">Web Worker</button>
+    <button class="tab" data-tab="split">Task Splitting</button>
+  </div>
 
-    <script src="bad.js"></script>
-    <script src="split.js"></script>
-    <script>
-        // Tab switching logic
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                
-                tab.classList.add('active');
-                document.getElementById(tab.dataset.tab).classList.add('active');
-            });
-        });
-    </script>
+  <div class="metric-row">
+    <div class="metric">
+      <div class="metric-label">Task Duration</div>
+      <div class="metric-value" id="duration">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Status</div>
+      <div class="metric-value" id="status">Ready</div>
+    </div>
+  </div>
+
+  <div class="tab-content active section" id="unoptimized">
+    <h2>Unoptimized — Blocks Main Thread</h2>
+    <p style="margin-bottom:14px;font-size:14px;color:var(--text-2)">Calculates sum of squares on the main thread. The counter animation freezes while processing — this is the Long Task blocking UI.</p>
+    <div class="btn-group" style="margin-bottom:14px">
+      <button class="btn btn-primary" id="run-unoptimized">Process Data</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-unoptimized"></div></div>
+  </div>
+
+  <div class="tab-content section" id="worker">
+    <h2>Web Worker — Off Main Thread</h2>
+    <p style="margin-bottom:14px;font-size:14px;color:var(--text-2)">Moves the calculation to a background thread using Web Worker. The UI stays fully responsive during processing.</p>
+    <div class="btn-group" style="margin-bottom:14px">
+      <button class="btn btn-green" id="run-worker">Process Data</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-worker"></div></div>
+  </div>
+
+  <div class="tab-content section" id="split">
+    <h2>Task Splitting — Yield to Browser</h2>
+    <p style="margin-bottom:14px;font-size:14px;color:var(--text-2)">Breaks the calculation into small chunks using <code>setTimeout</code> to yield between chunks, keeping the main thread free for user interactions.</p>
+    <div class="btn-group" style="margin-bottom:14px">
+      <button class="btn btn-secondary" id="run-split">Process Data</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-split"></div></div>
+  </div>
+
+  <div class="section" style="margin-top:14px">
+    <h2>Key Concepts</h2>
+    <ul class="bullets">
+      <li><strong>Long Task</strong> — any JS task that blocks the main thread for &gt;50ms</li>
+      <li><strong>Web Worker</strong> — runs JS in a background thread, can't touch the DOM</li>
+      <li><strong>Task splitting</strong> — use <code>setTimeout(fn, 0)</code> to yield between chunks</li>
+      <li><strong>Scheduler API</strong> — <code>scheduler.postTask()</code> for priority-based scheduling</li>
+      <li><strong>INP</strong> — Interaction to Next Paint, affected directly by long tasks</li>
+    </ul>
+  </div>
+</div>
+
+<script src="bad.js"></script>
+<script src="split.js"></script>
+<script>
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+</script>
 </body>
 </html>

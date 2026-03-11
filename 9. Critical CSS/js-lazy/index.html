@@ -1,61 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lazy Loading Non-Critical CSS with JavaScript</title>
-    
-    <!-- Critical CSS - loads immediately -->
-    <link rel="stylesheet" href="critical.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS Lazy CSS — Demo</title>
+
+  <!-- Only critical CSS loads immediately -->
+  <link rel="stylesheet" href="critical.css">
 </head>
 <body>
-    <header class="main-header">
-        <h1>Lazy Loading Non-Critical CSS</h1>
-        <nav>
-            <a href="#" class="active">Home</a>
-            <a href="#">Products</a>
-            <a href="#">Contact</a>
-        </nav>
-    </header>
 
-    <main>
-        <section class="cards">
-            <div class="card" data-animation="fade-in">
-                <h2>Product 1</h2>
-                <p>This card will animate after non-critical CSS loads.</p>
-                <button class="hover-effect">Learn More</button>
-            </div>
+<nav class="demo-nav">
+  <a href="../index.html" class="back">← Back</a>
+  <span class="nav-title">JS Lazy CSS Loading</span>
+  <span class="nav-badge">09 · Rendering</span>
+</nav>
 
-            <div class="card" data-animation="slide-up">
-                <h2>Product 2</h2>
-                <p>This card will animate after non-critical CSS loads.</p>
-                <button class="hover-effect">Learn More</button>
-            </div>
+<header class="main-header">
+  <h1>Lazy Loading Non-Critical CSS</h1>
+  <nav>
+    <a href="#" class="active">Home</a>
+    <a href="#">Products</a>
+    <a href="#">Contact</a>
+  </nav>
+</header>
 
-            <div class="card" data-animation="fade-in">
-                <h2>Product 3</h2>
-                <p>This card will animate after non-critical CSS loads.</p>
-                <button class="hover-effect">Learn More</button>
-            </div>
-        </section>
-    </main>
+<main>
+  <section class="cards">
+    <div class="card" data-animation="fade-in">
+      <h2>Product 1</h2>
+      <p>This card animates in after non-critical CSS loads via JavaScript.</p>
+      <button class="hover-effect">Learn More</button>
+    </div>
+    <div class="card" data-animation="slide-up">
+      <h2>Product 2</h2>
+      <p>Hover effects are also part of non-critical CSS — they load after the page is interactive.</p>
+      <button class="hover-effect">Learn More</button>
+    </div>
+    <div class="card" data-animation="fade-in">
+      <h2>Product 3</h2>
+      <p>Watch the Network tab to see <code>non-critical.css</code> load after the <code>load</code> event fires.</p>
+      <button class="hover-effect">Learn More</button>
+    </div>
+  </section>
+</main>
 
-    <footer>
-        <p>Check the Network tab to see how CSS files load!</p>
-    </footer>
+<footer>
+  <p>Open DevTools → Network tab to observe non-critical.css loading after the page's load event.</p>
+</footer>
 
-    <script>
-        // Function to load CSS file
-        function loadCSS(href) {
-            const link = document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = href;
-            document.head.appendChild(link);
-        }
-
-        window.addEventListener('load', () => {
-            loadCSS('non-critical.css');
-        });
-    </script>
+<script>
+  function loadCSS(href) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+  window.addEventListener('load', () => loadCSS('non-critical.css'));
+</script>
 </body>
 </html>

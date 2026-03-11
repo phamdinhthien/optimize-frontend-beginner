@@ -1,137 +1,103 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🖼️ Lazy Loading Images Demo</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lazy Loading — Demo</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🖼️ Lazy Loading Images Demo</h1>
-            <p class="subtitle">So sánh 2 phương pháp lazy loading images</p>
-        </header>
 
-        <main>
-            <div class="intro">
-                <h2>📚 Giới thiệu về Lazy Loading</h2>
-                <p>
-                    <strong>Lazy Loading</strong> là kỹ thuật trì hoãn việc tải hình ảnh cho đến khi chúng thực sự cần thiết 
-                    (khi user scroll đến vùng hiển thị). Điều này giúp:
-                </p>
-                <ul>
-                    <li>⚡ Giảm thời gian tải trang ban đầu</li>
-                    <li>💾 Tiết kiệm băng thông</li>
-                    <li>📱 Cải thiện trải nghiệm trên mobile</li>
-                    <li>🚀 Tăng Core Web Vitals scores</li>
-                </ul>
-            </div>
+<nav class="demo-nav">
+  <a href="../index.html" class="back">← Back</a>
+  <span class="nav-title">Lazy Loading</span>
+  <span class="nav-badge">06 · Network</span>
+</nav>
 
-            <div class="demos">
-                <h2>🎯 Chọn Demo để Test</h2>
-                
-                <div class="demo-cards">
-                    <div class="demo-card">
-                        <div class="demo-icon">🏷️</div>
-                        <h3>Native Lazy Loading</h3>
-                        <p>Sử dụng thuộc tính <code>loading="lazy"</code> của HTML5</p>
-                        
-                        <div class="features">
-                            <h4>✅ Ưu điểm:</h4>
-                            <ul>
-                                <li>Đơn giản, không cần JavaScript</li>
-                                <li>Browser tự quyết định</li>
-                            </ul>
-                            
-                            <h4>❌ Nhược điểm:</h4>
-                            <ul>
-                                <li>Khó control loading behavior</li>
-                                <li>Không có Custom animations/Effects</li>
-                            </ul>
-                        </div>
-                        
-                        <a href="native-lazy/index.html" class="demo-btn">
-                            🚀 Xem Demo Native
-                        </a>
-                    </div>
+<div class="container">
+  <header>
+    <h1>Lazy Loading Images</h1>
+    <p class="subtitle">Compare two approaches to deferred image loading</p>
+  </header>
 
-                    <div class="demo-card">
-                        <div class="demo-icon">🔍</div>
-                        <h3>Intersection Observer</h3>
-                        <p>Sử dụng JavaScript Intersection Observer API</p>
-                        
-                        <div class="features">
-                            <h4>✅ Ưu điểm:</h4>
-                            <ul>
-                                <li>Full control loading behavior</li>
-                                <li>Xử lý Custom animations/Effects</li>
-                            </ul>
-                            
-                            <h4>❌ Nhược điểm:</h4>
-                            <ul>
-                                <li>Phức tạp hơn</li>
-                                <li>Cần JavaScript, Tự implement logic</li>
-                            </ul>
-                        </div>
-                        
-                        <a href="intersection-observer/index.html" class="demo-btn">
-                            🔥 Xem Demo Observer
-                        </a>
-                    </div>
-                </div>
-            </div>
+  <div class="intro">
+    <h2>What is Lazy Loading?</h2>
+    <p>Lazy loading defers the loading of off-screen images until the user scrolls near them. This reduces initial page load time, saves bandwidth, and improves Core Web Vitals.</p>
+    <ul>
+      <li>Faster initial page load</li>
+      <li>Reduced bandwidth usage</li>
+      <li>Better LCP and TTI scores</li>
+      <li>Improved mobile experience</li>
+    </ul>
+  </div>
 
-            <div class="comparison">
-                <h2>📊 So sánh chi tiết</h2>
-                <div class="comparison-table">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Tiêu chí</th>
-                                <th>Native Lazy</th>
-                                <th>Intersection Observer</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Độ phức tạp</strong></td>
-                                <td>🟢 Rất đơn giản</td>
-                                <td>🟡 Trung bình</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Customization</strong></td>
-                                <td>🔴 Rất hạn chế</td>
-                                <td>🟢 Hoàn toàn tùy chỉnh</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Performance</strong></td>
-                                <td>🟢 Tối ưu sẵn</td>
-                                <td>🟡 Phụ thuộc implementation</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Loading animations</strong></td>
-                                <td>🔴 Không có</td>
-                                <td>🟢 Custom được</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Error handling</strong></td>
-                                <td>🟡 Basic</td>
-                                <td>🟢 Advanced</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </main>
+  <div class="demos">
+    <h2>Choose a Demo</h2>
+    <div class="demo-cards">
+      <div class="demo-card">
+        <div class="demo-icon">🏷️</div>
+        <h3>Native Lazy Loading</h3>
+        <p>Uses the built-in <code>loading="lazy"</code> HTML attribute — no JavaScript required.</p>
+        <div class="features">
+          <h4>Pros</h4>
+          <ul>
+            <li>Zero JavaScript</li>
+            <li>Browser-optimized</li>
+            <li>Works out of the box</li>
+          </ul>
+          <h4>Cons</h4>
+          <ul>
+            <li>Limited control over behavior</li>
+            <li>No custom animations</li>
+          </ul>
+        </div>
+        <a href="native-lazy/index.html" class="demo-btn">Open Native Demo →</a>
+      </div>
 
-        <footer>
-            <p>
-                💡 <strong>Khuyến nghị:</strong> 
-                Sử dụng Native Lazy Loading cho projects đơn giản, 
-                Intersection Observer cho projects cần customization cao.
-            </p>
-        </footer>
+      <div class="demo-card">
+        <div class="demo-icon">🔍</div>
+        <h3>Intersection Observer</h3>
+        <p>Uses the JavaScript <code>IntersectionObserver</code> API for full control over loading behavior.</p>
+        <div class="features">
+          <h4>Pros</h4>
+          <ul>
+            <li>Full control over loading</li>
+            <li>Custom animations & effects</li>
+            <li>Configurable thresholds</li>
+          </ul>
+          <h4>Cons</h4>
+          <ul>
+            <li>Requires JavaScript</li>
+            <li>More implementation work</li>
+          </ul>
+        </div>
+        <a href="intersection-observer/index.html" class="demo-btn">Open Observer Demo →</a>
+      </div>
     </div>
+  </div>
+
+  <div class="comparison">
+    <h2>Comparison</h2>
+    <div class="comparison-table">
+      <table>
+        <thead>
+          <tr><th>Criterion</th><th>Native Lazy</th><th>Intersection Observer</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Complexity</td><td><span style="color:var(--green)">Simple</span></td><td><span style="color:var(--yellow)">Moderate</span></td></tr>
+          <tr><td>Customization</td><td><span style="color:var(--red)">Very limited</span></td><td><span style="color:var(--green)">Fully custom</span></td></tr>
+          <tr><td>Performance</td><td><span style="color:var(--green)">Browser-optimized</span></td><td><span style="color:var(--yellow)">Impl-dependent</span></td></tr>
+          <tr><td>Load animations</td><td><span style="color:var(--red)">None</span></td><td><span style="color:var(--green)">Fully custom</span></td></tr>
+          <tr><td>Error handling</td><td><span style="color:var(--yellow)">Basic</span></td><td><span style="color:var(--green)">Advanced</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    <p>Tip: Use native lazy loading for simple projects. Use IntersectionObserver when you need fine-grained control over loading behavior and animations.</p>
+  </footer>
+</div>
+
 </body>
 </html>

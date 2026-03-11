@@ -1,156 +1,178 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Demo Nginx Compression - Tối ưu Frontend</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compression (Gzip / Brotli) — Demo</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-    <header class="header">
-        <nav class="navbar">
-            <div class="nav-brand">
-                <h1>🚀 Nginx Compression Demo</h1>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="#overview">Tổng quan</a></li>
-                <li><a href="#comparison">So sánh</a></li>
-                <li><a href="#benefits">Lợi ích</a></li>
-                <li><a href="#implementation">Triển khai</a></li>
-            </ul>
-        </nav>
-    </header>
 
-    <main class="main-content">
-        <section id="overview" class="section">
-            <div class="container">
-                <h2>Tối ưu Frontend với Compression</h2>
-                <p class="lead">
-                    Compression là một kỹ thuật quan trọng để giảm kích thước file, 
-                    tăng tốc độ tải trang và cải thiện trải nghiệm người dùng.
-                </p>
-                
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <h3>3.4x</h3>
-                        <p>Giảm kích thước HTML</p>
-                    </div>
-                    <div class="stat-card">
-                        <h3>3.5x</h3>
-                        <p>Giảm kích thước CSS</p>
-                    </div>
-                    <div class="stat-card">
-                        <h3>3.6x</h3>
-                        <p>Giảm kích thước JavaScript</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+<nav class="demo-nav">
+  <a href="../../index.html" class="back">← Back</a>
+  <span class="nav-title">Compression</span>
+  <span class="nav-badge">05 · Network</span>
+  <ul class="nav-anchors">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#comparison">Compare</a></li>
+    <li><a href="#implementation">Setup</a></li>
+  </ul>
+</nav>
 
-        <section id="comparison" class="section bg-light">
-            <div class="container">
-                <h2>So sánh Compression</h2>
-                <div class="comparison-grid">
-                    <div class="comparison-card">
-                        <h3>❌ Không Compression</h3>
-                        <ul>
-                            <li>File size lớn</li>
-                            <li>Tải chậm</li>
-                            <li>Tốn băng thông</li>
-                            <li>UX kém</li>
-                        </ul>
-                        <a href="/no-compression/" class="btn btn-outline">Test No Compression</a>
-                    </div>
-                    <div class="comparison-card">
-                        <h3>✅ Có Compression</h3>
-                        <ul>
-                            <li>File size nhỏ</li>
-                            <li>Tải nhanh</li>
-                            <li>Tiết kiệm băng thông</li>
-                            <li>UX tốt</li>
-                        </ul>
-                        <a href="/" class="btn btn-primary">Test With Compression</a>
-                    </div>
-                </div>
-            </div>
-        </section>
+<main>
+  <section id="overview" class="section">
+    <div class="container">
+      <div class="section-hero">
+        <div class="section-label">Network Optimization</div>
+        <h1>Gzip &amp; Brotli Compression</h1>
+        <p>Compress text assets on the server to dramatically reduce transfer size — without changing any client-side code.</p>
+      </div>
 
-        <section id="benefits" class="section">
-            <div class="container">
-                <h2>Lợi ích của Compression</h2>
-                <div class="benefits-grid">
-                    <div class="benefit-item">
-                        <div class="benefit-icon">⚡</div>
-                        <h3>Tăng tốc độ</h3>
-                        <p>Giảm thời gian tải trang, cải thiện Core Web Vitals và SEO ranking.</p>
-                    </div>
-                    <div class="benefit-item">
-                        <div class="benefit-icon">💾</div>
-                        <h3>Tiết kiệm băng thông</h3>
-                        <p>Giảm data transfer, tiết kiệm chi phí hosting và cải thiện performance.</p>
-                    </div>
-                    <div class="benefit-item">
-                        <div class="benefit-icon">📱</div>
-                        <h3>Mobile-friendly</h3>
-                        <p>Đặc biệt hiệu quả cho mobile users với kết nối chậm.</p>
-                    </div>
-                    <div class="benefit-item">
-                        <div class="benefit-icon">🌍</div>
-                        <h3>Global reach</h3>
-                        <p>Cải thiện trải nghiệm cho users ở xa server location.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="implementation" class="section bg-dark">
-            <div class="container">
-                <h2>Cách triển khai</h2>
-                <div class="implementation-steps">
-                    <div class="step">
-                        <span class="step-number">1</span>
-                        <div class="step-content">
-                            <h3>Cấu hình Nginx</h3>
-                            <p>Enable gzip compression trong nginx.conf</p>
-                            <pre><code>gzip on;
-gzip_comp_level 6;
-gzip_types text/plain text/css application/javascript;</code></pre>
-                        </div>
-                    </div>
-                    <div class="step">
-                        <span class="step-number">2</span>
-                        <div class="step-content">
-                            <h3>Test compression</h3>
-                            <p>Sử dụng curl để kiểm tra compression</p>
-                            <pre><code>curl -H "Accept-Encoding: gzip" -v http://localhost:8080/</code></pre>
-                        </div>
-                    </div>
-                    <div class="step">
-                        <span class="step-number">3</span>
-                        <div class="step-content">
-                            <h3>Monitor performance</h3>
-                            <p>Theo dõi compression ratio và performance metrics</p>
-                            <pre><code># Check compression ratio in headers
-X-Compression-Status: 2.5</code></pre>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2025 Frontend Optimization Demo. Made with ❤️ for learning.</p>
-            <div class="footer-links">
-                <a href="#overview">Tổng quan</a>
-                <a href="#comparison">So sánh</a>
-                <a href="#benefits">Lợi ích</a>
-                <a href="#implementation">Triển khai</a>
-            </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value">3.4×</div>
+          <div class="stat-label">HTML reduction</div>
         </div>
-    </footer>
+        <div class="stat-card">
+          <div class="stat-value">3.5×</div>
+          <div class="stat-label">CSS reduction</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">3.6×</div>
+          <div class="stat-label">JS reduction</div>
+        </div>
+        <div class="stat-card accent">
+          <div class="stat-value">~70%</div>
+          <div class="stat-label">Avg size saved</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <script src="script.js"></script>
+  <section id="comparison" class="section">
+    <div class="container">
+      <div class="section-heading">
+        <h2>With vs Without Compression</h2>
+        <p>Start the Docker container to test real compression ratios in DevTools.</p>
+      </div>
+
+      <div class="tip-box">
+        <span>⚠️</span>
+        <span>This demo requires Docker. Run <code>docker-compose up</code> in the <code>5. Compress/</code> folder, then visit <code>http://localhost:8080</code>.</span>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card bad">
+          <div class="compare-icon">✕</div>
+          <h3>No Compression</h3>
+          <ul>
+            <li>Full file size transferred</li>
+            <li>Slower page load</li>
+            <li>Higher bandwidth cost</li>
+            <li>Poor mobile experience</li>
+          </ul>
+          <a href="/no-compression/" class="btn btn-outline">Test Uncompressed</a>
+        </div>
+        <div class="compare-card good">
+          <div class="compare-icon">✓</div>
+          <h3>With Gzip</h3>
+          <ul>
+            <li>60–80% smaller transfer</li>
+            <li>Faster page load</li>
+            <li>Lower bandwidth cost</li>
+            <li>Better Core Web Vitals</li>
+          </ul>
+          <a href="/" class="btn btn-primary">Test Compressed</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="benefits" class="section">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Why Compress?</h2>
+      </div>
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <div class="benefit-icon">⚡</div>
+          <h3>Faster Load</h3>
+          <p>Smaller files transfer faster over the network, improving FCP, LCP, and overall page speed.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">💾</div>
+          <h3>Less Bandwidth</h3>
+          <p>Reduces data transfer costs for both your hosting and your users' mobile plans.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">📱</div>
+          <h3>Mobile-Friendly</h3>
+          <p>Especially impactful on slow 3G/4G connections where every KB matters.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">🌍</div>
+          <h3>Global Reach</h3>
+          <p>Improves experience for users far from your server where latency multiplies file size impact.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="implementation" class="section dark">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Nginx Configuration</h2>
+        <p>Three steps to enable gzip compression in Nginx.</p>
+      </div>
+
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Enable Gzip in nginx.conf</h3>
+            <p>Add these directives to your <code>http</code> or <code>server</code> block.</p>
+            <pre><code>gzip on;
+gzip_comp_level 6;
+gzip_min_length 1024;
+gzip_types text/plain text/css application/javascript
+           application/json image/svg+xml;</code></pre>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>Verify with curl</h3>
+            <p>Check that the server responds with a compressed <code>Content-Encoding</code> header.</p>
+            <pre><code>curl -H "Accept-Encoding: gzip" -I http://localhost:8080/
+# Look for: Content-Encoding: gzip</code></pre>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>Inspect in DevTools</h3>
+            <p>Open Network tab → click a resource → check Headers for <code>Content-Encoding: gzip</code> and compare <em>Size</em> vs <em>Transfer Size</em>.</p>
+            <pre><code># DevTools Network tab columns:
+Size          → original file size
+Transferred   → compressed size over wire</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p>Compression Demo — requires Docker + Nginx to see live compression.</p>
+    <div class="footer-links">
+      <a href="#overview">Overview</a>
+      <a href="#comparison">Compare</a>
+      <a href="#implementation">Setup</a>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
 </body>
 </html>

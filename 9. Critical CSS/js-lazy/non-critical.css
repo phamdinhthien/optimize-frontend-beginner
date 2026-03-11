@@ -1,7 +1,42 @@
-footer {
-    margin-top: 40px;
-    padding-top: 20px;
-    border-top: 2px solid #eee;
-    text-align: center;
-    color: #666;
+/* Non-Critical CSS — loaded via JavaScript after page load */
+
+/* Hover effects for buttons */
+.hover-effect:hover {
+  background: rgba(99,102,241,.15);
+  border-color: rgba(99,102,241,.4);
+  color: var(--accent-light, #818cf8);
+}
+
+/* Animations applied once non-critical CSS loads */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card[data-animation="fade-in"] {
+  animation: fadeIn .5s ease-out both;
+}
+
+.card[data-animation="slide-up"] {
+  animation: slideUp .5s ease-out .1s both;
+}
+
+/* Card hover enhancement */
+.card {
+  transition: border-color .2s, transform .2s;
+}
+.card:hover {
+  border-color: rgba(99,102,241,.4);
+  transform: translateY(-2px);
+}
+
+@media print {
+  body { background: white; color: black; }
+  nav, footer { display: none !important; }
+  .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
 }

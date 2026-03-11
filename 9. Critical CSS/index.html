@@ -1,52 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Critical vs Non-Critical CSS Demo</title>
-    
-    <!-- Critical CSS - loads immediately -->
-    <link rel="stylesheet" href="critical.css">
-    
-    <!-- Non-Critical CSS - loads with lower priority -->
-    <link rel="stylesheet" href="non-critical.css" media="print">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Critical CSS — Demo</title>
+
+  <!-- Critical CSS — loaded immediately, render-blocking -->
+  <link rel="stylesheet" href="critical.css">
+
+  <!-- Non-Critical CSS — media="print" so it doesn't block rendering -->
+  <link rel="stylesheet" href="non-critical.css" media="print">
 </head>
 <body>
-    <header class="main-header">
-        <h1>Critical vs Non-Critical CSS Demo</h1>
-        <nav>
-            <a href="#" class="active">Home</a>
-            <a href="#">About</a>
-            <a href="#">Contact</a>
-        </nav>
-    </header>
 
-    <main>
-        <article class="card">
-            <h2>What is Critical CSS?</h2>
-            <p>Critical CSS includes styles necessary for rendering above-the-fold content. These styles load immediately to prevent layout shifts and improve First Contentful Paint (FCP).</p>
-        </article>
+<nav class="demo-nav">
+  <a href="../index.html" class="back">← Back</a>
+  <span class="nav-title">Critical CSS</span>
+  <span class="nav-badge">09 · Rendering</span>
+</nav>
 
-        <article class="card">
-            <h2>What is Non-Critical CSS?</h2>
-            <p>Non-critical CSS includes styles that aren't needed for initial render, like print styles or below-the-fold content styling. These can be loaded with lower priority.</p>
-        </article>
+<div class="demo-container">
+  <div class="demo-hero">
+    <h1>Critical CSS</h1>
+    <p>Inline above-the-fold CSS to unblock rendering and lazy-load the rest.</p>
+  </div>
 
-        <!-- This section demonstrates print-only content -->
-        <div class="print-only">
-            <h3>Print Version Information</h3>
-            <p>Document generated on <span class="print-date"></span></p>
-            <p>For internal use only</p>
-        </div>
-    </main>
+  <div class="card" style="border-left:3px solid var(--accent);margin-bottom:14px">
+    <h2>What is Critical CSS?</h2>
+    <p>Critical CSS contains only the styles needed to render above-the-fold content. By loading it immediately (inline or as a blocking stylesheet) and deferring non-critical styles, you improve First Contentful Paint (FCP).</p>
+  </div>
 
-    <footer>
-        <p>&copy; 2025 Critical CSS Demo</p>
-    </footer>
+  <div class="card" style="margin-bottom:14px">
+    <h2>What is Non-Critical CSS?</h2>
+    <p>Non-critical CSS covers styles for below-the-fold content, print layouts, and other deferred styling. Loading it with <code>media="print"</code> or JavaScript prevents it from blocking the initial render.</p>
+  </div>
 
-    <script>
-        // Update print date
-        document.querySelector('.print-date').textContent = new Date().toLocaleDateString();
-    </script>
+  <div class="print-only">
+    <h3>Print Version Information</h3>
+    <p>Document generated on <span class="print-date"></span></p>
+  </div>
+</div>
+
+<footer>
+  <p>Open DevTools → Network tab to observe how critical.css blocks rendering while non-critical.css loads asynchronously.</p>
+</footer>
+
+<script>
+  document.querySelector('.print-date').textContent = new Date().toLocaleDateString();
+</script>
 </body>
 </html>

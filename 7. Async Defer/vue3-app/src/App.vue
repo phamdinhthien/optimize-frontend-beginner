@@ -2,11 +2,15 @@
   <div id="app">
     <nav class="navbar">
       <div class="nav-container">
-        <h1 class="nav-title">Vue3 Code Split Demo</h1>
-        <div class="nav-links">
-          <router-link to="/" class="nav-link">Trang chủ</router-link>
-          <router-link to="/product" class="nav-link">Sản phẩm</router-link>
+        <div class="nav-left">
+          <a href="../../../index.html" class="nav-back">← Back</a>
+          <span class="nav-title">Async &amp; Defer</span>
         </div>
+        <div class="nav-links">
+          <router-link to="/" class="nav-link">Home</router-link>
+          <router-link to="/product" class="nav-link">Products</router-link>
+        </div>
+        <span class="nav-badge">07 · JavaScript</span>
       </div>
     </nav>
 
@@ -19,7 +23,7 @@
           <template #fallback>
             <div class="loading">
               <div class="spinner"></div>
-              Đang tải...
+              Loading chunk…
             </div>
           </template>
         </Suspense>
@@ -29,88 +33,61 @@
 </template>
 
 <script>
-export default {
-  name: 'App'
-}
+export default { name: 'App' }
 </script>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f1117; --surface: #1a1d27; --surface-2: #21253a; --border: #2a2d3e;
+  --accent: #6366f1; --accent-light: #818cf8; --green: #22c55e;
+  --text: #e2e8f0; --text-2: #94a3b8; --muted: #64748b; --radius: 10px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6;
 }
 
 .navbar {
-  background: #2c3e50;
-  color: white;
-  padding: 1rem 0;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 24px; height: 52px; display: flex; align-items: center;
+  position: sticky; top: 0; z-index: 100;
 }
-
-.nav-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.nav-container { width: 100%; display: flex; align-items: center; gap: 16px; }
+.nav-left { display: flex; align-items: center; gap: 10px; }
+.nav-back {
+  font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none;
+  padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+  transition: color .15s, border-color .15s; white-space: nowrap;
 }
-
-.nav-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-}
-
-.nav-links {
-  display: flex;
-  gap: 2rem;
-}
-
+.nav-back:hover { color: var(--text); border-color: #475569; }
+.nav-title { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.nav-links { display: flex; gap: 4px; margin-left: auto; }
 .nav-link {
-  color: white;
-  text-decoration: none;
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  transition: background-color 0.3s;
+  color: var(--muted); text-decoration: none; padding: 5px 12px; border-radius: 6px;
+  font-size: 13px; font-weight: 500; transition: background .15s, color .15s;
 }
-
-.nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+.nav-link:hover { background: rgba(255,255,255,.06); color: var(--text); }
+.nav-link.router-link-active { background: rgba(99,102,241,.15); color: var(--accent-light); }
+.nav-badge {
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--accent-light); background: rgba(99,102,241,.12);
+  border: 1px solid rgba(99,102,241,.25); border-radius: 100px; padding: 3px 10px; white-space: nowrap;
 }
-
-.nav-link.router-link-active {
-  background-color: #42b883;
-}
-
 .main-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem;
-  min-height: calc(100vh - 80px);
+  max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px;
+  min-height: calc(100vh - 52px);
 }
-
 .loading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 200px;
-  font-size: 18px;
-  color: #666;
+  display: flex; justify-content: center; align-items: center;
+  height: 200px; font-size: 15px; color: var(--muted); gap: 10px;
 }
-
 .spinner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid #f3f3f3;
-  border-top: 2px solid #42b883;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-right: 10px;
+  width: 18px; height: 18px; border: 2px solid rgba(99,102,241,.2);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin .7s linear infinite; flex-shrink: 0;
 }
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+@keyframes spin { to { transform: rotate(360deg); } }
 </style>
