@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Virtualization — Demo</title>
+  <link rel="stylesheet" href="../../demo-shared.css" />
+  <style>
+    /* ============================================ */
+    /* VIRTUAL CODE RENDERER (Codecov architecture) */
+    /* ============================================ */
+    .virt-renderer {
+      position: relative;
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    /* The outer scrollable viewport */
+    .virt-viewport {
+      height: 400px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* The textarea overlay — enables native Ctrl+F search */
+    /* Blog: position absolute, z-index 2, white-space pre, color transparent */
+    .virt-textarea {
+      position: absolute;
+      top: 0; left: 56px; /* offset past line numbers */
+      width: calc(100% - 56px);
+      height: 100%;
+      z-index: 2;
+      color: transparent;
+      caret-color: transparent;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 13px;
+      line-height: 20px;
+      white-space: pre;
+      padding: 0 16px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      pointer-events: auto;
+    }
+    /* Browser search highlight shows through transparent text */
+    .virt-textarea::selection { background: rgba(99,102,241,.35); }
+
+    /* The spacer creates full virtual height for correct scrollbar */
+    .virt-spacer {
+      position: relative;
+      width: 100%;
+      isolation: isolate; /* creates stacking context for z-index layers */
+    }
+
+    /* Line numbers layer — z-index: 3 (above textarea) */
+    .virt-linenums {
+      position: absolute;
+      top: 0; left: 0;
+      width: 56px;
+      z-index: 3;
+      pointer-events: auto;
+    }
+    .virt-linenum {
+      position: absolute;
+      top: 0; left: 0;
+      width: 56px;
+      height: 20px;
+      padding: 0 12px 0 0;
+      text-align: right;
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--muted);
+      user-select: none;
+      cursor: pointer;
+      border-right: 1px solid var(--border);
+    }
+    .virt-linenum:hover { color: var(--text); }
+    .virt-linenum.selected {
+      color: var(--accent-light);
+      background: rgba(99,102,241,.1);
+    }
+
+    /* Code display layer — z-index: 1 (behind textarea, visible) */
+    .virt-code-overlay {
+      position: absolute;
+      top: 0; left: 56px;
+      z-index: 1;
+      overflow-x: hidden; /* synced with textarea scroll */
+      width: calc(100% - 56px);
+      height: 100%;
+    }
+    .virt-code-line {
+      position: absolute;
+      top: 0; left: 0;
+      height: 20px;
+      white-space: pre;
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 13px;
+      line-height: 20px;
+      color: #c9d1d9;
+      padding: 0 16px;
+    }
+    .virt-code-line.highlighted { background: rgba(99,102,241,.08); }
+
+    /* Syntax tokens */
+    .tk-kw { color: #ff7b72; }
+    .tk-fn { color: #d2a8ff; }
+    .tk-str { color: #a5d6ff; }
+    .tk-cm { color: #8b949e; }
+    .tk-num { color: #79c0ff; }
+    .tk-type { color: #ffa657; }
+
+    /* Custom horizontal scrollbar (like GitHub) */
+    .virt-hscrollbar-track {
+      height: 10px;
+      background: rgba(255,255,255,.03);
+      border-top: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: none; /* shown by useIsOverflowing */
+    }
+    .virt-hscrollbar-thumb {
+      height: 100%;
+      background: rgba(255,255,255,.15);
+      border-radius: 5px;
+      position: absolute;
+      top: 0;
+      cursor: pointer;
+      min-width: 30px;
+    }
+    .virt-hscrollbar-thumb:hover { background: rgba(255,255,255,.25); }
+
+    /* Pointer-events disabled state during scroll */
+    .virt-viewport.scrolling .virt-code-line { pointer-events: none; }
+
+    /* ============================================ */
+    /* GENERAL STYLES */
+    /* ============================================ */
+    .metric-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 10px; margin-bottom: 14px; }
+    .metric { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+    .metric-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+    .metric-value { font-size: 18px; font-weight: 700; color: var(--accent-light); }
+    .metric-value.good { color: var(--green); }
+    .metric-value.bad { color: var(--red); }
+
+    .log-panel {
+      background: #0d0f14; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px 14px;
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 12px; line-height: 1.7; color: var(--muted);
+      max-height: 150px; overflow-y: auto; margin-top: 10px;
+    }
+    .log-panel .log-line { white-space: pre-wrap; }
+    .log-panel .log-line.highlight { color: var(--green); }
+    .log-panel .log-line.warn { color: var(--yellow); }
+    .log-panel .log-line.info { color: var(--accent-light); }
+
+    .flow {
+      display: flex; align-items: center; gap: 8px;
+      flex-wrap: wrap; margin: 14px 0;
+    }
+    .flow-step {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 14px;
+      font-size: 13px; color: var(--text-2); text-align: center;
+      min-width: 90px;
+    }
+    .flow-step strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 2px; }
+    .flow-step.bad { border-color: rgba(239,68,68,.4); background: rgba(239,68,68,.06); }
+    .flow-step.bad strong { color: var(--red); }
+    .flow-step.good { border-color: rgba(34,197,94,.4); background: rgba(34,197,94,.06); }
+    .flow-step.good strong { color: var(--green); }
+    .flow-arrow { color: var(--muted); font-size: 18px; padding: 0 4px; flex-shrink: 0; }
+
+    .metric-inline {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 6px 12px;
+      font-size: 13px; font-weight: 600; margin: 4px 4px 4px 0;
+    }
+    .metric-inline .val { color: var(--accent-light); }
+    .metric-inline .val.good { color: var(--green); }
+    .metric-inline .val.bad { color: var(--red); }
+
+    .code-block {
+      background: #0d0f14; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 16px;
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 12.5px; line-height: 1.7; color: #c9d1d9;
+      overflow-x: auto; margin: 10px 0; white-space: pre;
+    }
+    .code-block .kw { color: #ff7b72; }
+    .code-block .fn { color: #d2a8ff; }
+    .code-block .str { color: #a5d6ff; }
+    .code-block .cm { color: #8b949e; }
+    .code-block .num { color: #79c0ff; }
+    .code-block .type { color: #ffa657; }
+
+    .section-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(99,102,241,.15); border: 1px solid rgba(99,102,241,.3);
+      color: var(--accent-light); font-size: 13px; font-weight: 700;
+      margin-right: 8px; flex-shrink: 0;
+    }
+    .section-title-row { display: flex; align-items: center; margin-bottom: 14px; }
+    .section-title-row h2 { margin-bottom: 0; }
+
+    .ref-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--muted); text-decoration: none;
+      padding: 4px 10px; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); transition: all .15s; margin-top: 8px;
+    }
+    .ref-link:hover { color: var(--accent-light); border-color: rgba(99,102,241,.4); }
+
+    /* Z-index diagram */
+    .zindex-diagram {
+      display: flex; gap: 12px; margin: 14px 0; align-items: stretch; flex-wrap: wrap;
+    }
+    .zindex-layer {
+      flex: 1; min-width: 140px;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px; text-align: center; position: relative;
+    }
+    .zindex-layer strong { display: block; font-size: 12px; margin-bottom: 4px; }
+    .zindex-layer .z-val {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 100px; margin-bottom: 6px;
+    }
+    .zindex-layer p { font-size: 12px; color: var(--text-2); }
+    .z-front { border-color: rgba(34,197,94,.4); background: rgba(34,197,94,.04); }
+    .z-front .z-val { background: rgba(34,197,94,.15); color: var(--green); }
+    .z-mid { border-color: rgba(99,102,241,.4); background: rgba(99,102,241,.04); }
+    .z-mid .z-val { background: rgba(99,102,241,.15); color: var(--accent-light); }
+    .z-back { border-color: rgba(234,179,8,.4); background: rgba(234,179,8,.04); }
+    .z-back .z-val { background: rgba(234,179,8,.15); color: var(--yellow); }
+  </style>
+</head>
+<body>
+
+<nav class="demo-nav">
+  <a href="../../index.html" class="back">&larr; Back</a>
+  <span class="nav-title">Code Virtualization</span>
+  <span class="nav-badge">Use Case &middot; Sentry / Codecov</span>
+</nav>
+
+<div class="demo-container">
+  <div class="demo-hero">
+    <h1>Better Code Rendering Through Virtualization</h1>
+    <p>How Codecov renders 50,000+ line files without crashing — recreating every solution from Sentry's engineering blog.</p>
+    <a href="https://sentry.engineering/blog/better-code-rendering-through-virtualization" target="_blank" class="ref-link">Read the original blog post &rarr;</a>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- THE PROBLEM -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <h2>The Problem</h2>
+    <p>Codecov's code renderer <strong>crashed on large files</strong>. TypeScript's <code>checker.ts</code> has 52,283 lines. Rendering takes ~0.9ms per line. At 52K lines, that's <strong>46.9 seconds</strong> of rendering — the browser tab dies.</p>
+    <div class="flow">
+      <div class="flow-step bad"><strong>52,283 Lines</strong>checker.ts</div>
+      <span class="flow-arrow">&times;</span>
+      <div class="flow-step bad"><strong>0.9ms / line</strong>Render cost</div>
+      <span class="flow-arrow">=</span>
+      <div class="flow-step bad"><strong>46.9 seconds</strong>Page frozen</div>
+    </div>
+    <p>Tokenization is fast (~90ms). The bottleneck is <strong>creating 52K DOM elements at once</strong> — each line has a line number, syntax-highlighted content, and coverage data.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 1. VIRTUAL LIST -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num">1</span>
+      <h2>Virtual List &mdash; Only Render Visible Lines</h2>
+    </div>
+
+    <p><strong>The core solution:</strong> Only render lines visible in the viewport. A spacer div has the full virtual height (so the scrollbar works), but actual DOM elements only exist for visible lines + an overscan buffer. Codecov used <code>@tanstack/react-virtual</code> — here we recreate the same logic in pure JS.</p>
+
+    <div class="code-block"><span class="cm">// Configuration — same params as @tanstack/react-virtual</span>
+<span class="kw">const</span> LINE_HEIGHT = <span class="num">20</span>;
+<span class="kw">const</span> OVERSCAN = <span class="num">45</span>;
+<span class="kw">const</span> totalLines = tokens.length;</div>
+
+    <p style="margin-top:10px">The rendering structure uses a <strong>spacer div</strong> with the full virtual height, and each visible line is <strong>absolutely positioned</strong> using <code>translateY</code>:</p>
+
+    <div class="code-block"><span class="cm">// Container has full virtual height — scrollbar works correctly</span>
+<span class="kw">const</span> spacer = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+spacer.style.height = (totalLines * LINE_HEIGHT) + <span class="str">'px'</span>;
+spacer.style.position = <span class="str">'relative'</span>;
+viewport.<span class="fn">appendChild</span>(spacer);
+
+<span class="kw">const</span> pool = <span class="kw">new</span> <span class="fn">Map</span>();  <span class="cm">// tracks which lines are in the DOM</span>
+
+<span class="kw">function</span> <span class="fn">render</span>() {
+  <span class="cm">// Calculate which lines are visible</span>
+  <span class="kw">const</span> scrollTop = viewport.scrollTop;
+  <span class="kw">const</span> viewH = viewport.clientHeight;
+  <span class="kw">const</span> vStart = Math.<span class="fn">floor</span>(scrollTop / LINE_HEIGHT);
+  <span class="kw">const</span> vEnd   = Math.<span class="fn">ceil</span>((scrollTop + viewH) / LINE_HEIGHT);
+  <span class="kw">const</span> rStart = Math.<span class="fn">max</span>(<span class="num">0</span>, vStart - overscan);
+  <span class="kw">const</span> rEnd   = Math.<span class="fn">min</span>(totalLines - <span class="num">1</span>, vEnd + overscan);
+
+  <span class="cm">// Remove lines that scrolled out of range</span>
+  <span class="kw">for</span> (<span class="kw">const</span> [idx, el] <span class="kw">of</span> pool) {
+    <span class="kw">if</span> (idx &lt; rStart || idx &gt; rEnd) { el.<span class="fn">remove</span>(); pool.<span class="fn">delete</span>(idx); }
+  }
+
+  <span class="cm">// Add lines that scrolled into range</span>
+  <span class="kw">for</span> (<span class="kw">let</span> i = rStart; i &lt;= rEnd; i++) {
+    <span class="kw">if</span> (!pool.<span class="fn">has</span>(i)) {
+      <span class="kw">const</span> el = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+      el.style.cssText = <span class="str">`position:absolute;top:0;width:100%;
+        height:${LINE_HEIGHT}px;
+        transform:translateY(${i * LINE_HEIGHT}px)`</span>;
+      el.innerHTML = <span class="fn">getHTMLLine</span>(i);
+      spacer.<span class="fn">appendChild</span>(el);
+      pool.<span class="fn">set</span>(i, el);
+    }
+  }
+}
+
+viewport.<span class="fn">addEventListener</span>(<span class="str">'scroll'</span>, render, { passive: <span class="kw">true</span> });
+<span class="fn">render</span>(); <span class="cm">// initial render</span></div>
+
+    <p style="margin-top:10px"><strong>Try it:</strong> Compare rendering 10,000 lines all at once vs virtualized.</p>
+
+    <div class="btn-group" style="margin:12px 0">
+      <button class="btn btn-red" id="btn-render-all">Render All (10,000 lines)</button>
+      <button class="btn btn-green" id="btn-virtual">Virtualized (10,000 lines)</button>
+    </div>
+
+    <div class="metric-row">
+      <div class="metric"><div class="metric-label">Total Lines</div><div class="metric-value" id="m-total">—</div></div>
+      <div class="metric"><div class="metric-label">DOM Nodes</div><div class="metric-value" id="m-dom">—</div></div>
+      <div class="metric"><div class="metric-label">Render Time</div><div class="metric-value" id="m-time">—</div></div>
+      <div class="metric"><div class="metric-label">Visible Lines</div><div class="metric-value" id="m-visible">—</div></div>
+    </div>
+
+    <div class="virt-renderer">
+      <div class="virt-viewport" id="viewport1"></div>
+    </div>
+    <div class="log-panel" id="log1"></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 2. OVERSCAN -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num">2</span>
+      <h2>Overscan = 45 &mdash; Prevent Blank Flashes</h2>
+    </div>
+
+    <p>Naive virtualization shows blank gaps during fast scrolling. The fix: render <strong>45 extra lines</strong> above and below the viewport. The user never sees blank space because the buffer is ready before they scroll there.</p>
+
+    <div class="code-block"><span class="kw">const</span> overscan = <span class="num">45</span>;  <span class="cm">// 45 extra rows above + 45 below viewport</span>
+
+<span class="kw">const</span> vStart = Math.<span class="fn">floor</span>(scrollTop / LINE_HEIGHT);
+<span class="kw">const</span> vEnd   = Math.<span class="fn">ceil</span>((scrollTop + viewH) / LINE_HEIGHT);
+<span class="kw">const</span> rStart = Math.<span class="fn">max</span>(<span class="num">0</span>, vStart - overscan);
+<span class="kw">const</span> rEnd   = Math.<span class="fn">min</span>(totalLines - <span class="num">1</span>, vEnd + overscan);</div>
+
+    <p style="margin-top:10px">Adjust overscan and scroll the viewer above to feel the difference:</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center">
+      <label style="font-size:13px;color:var(--text-2)">Overscan:</label>
+      <button class="btn btn-secondary overscan-btn" data-val="0">0</button>
+      <button class="btn btn-secondary overscan-btn" data-val="5">5</button>
+      <button class="btn btn-secondary overscan-btn active" data-val="20">20</button>
+      <button class="btn btn-green overscan-btn" data-val="45">45 (Codecov)</button>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <div class="metric-inline">DOM nodes: <span class="val" id="m-overscan-dom">—</span></div>
+      <div class="metric-inline">Visible: <span class="val good" id="m-overscan-vis">—</span></div>
+      <div class="metric-inline">Overscan buffer: <span class="val" style="color:var(--yellow)" id="m-overscan-buf">—</span></div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 3. Z-INDEX LAYERING (textarea + line numbers + code) -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num">3</span>
+      <h2>Z-Index Layering &mdash; Textarea + Line Numbers + Code</h2>
+    </div>
+
+    <p>Virtualization breaks native browser search (Ctrl+F) because non-visible DOM content doesn't exist. Codecov's solution: overlay a <strong>transparent textarea</strong> containing the full file content. The browser searches the textarea text, and the user sees syntax-highlighted code behind it.</p>
+
+    <div class="zindex-diagram">
+      <div class="zindex-layer z-front">
+        <span class="z-val">z-index: 3</span>
+        <strong>Line Numbers</strong>
+        <p>Virtually rendered, clickable for hash navigation</p>
+      </div>
+      <div class="zindex-layer z-mid">
+        <span class="z-val">z-index: 2</span>
+        <strong>Textarea</strong>
+        <p>Full content, <code>color: transparent</code>, enables Ctrl+F search</p>
+      </div>
+      <div class="zindex-layer z-back">
+        <span class="z-val">z-index: 1</span>
+        <strong>Code Display</strong>
+        <p>Virtually rendered with syntax highlighting</p>
+      </div>
+    </div>
+
+    <div class="code-block"><span class="cm">// Textarea: z-index 2, color transparent — enables Ctrl+F</span>
+<span class="kw">const</span> textarea = document.<span class="fn">createElement</span>(<span class="str">'textarea'</span>);
+textarea.className = <span class="str">'virt-textarea'</span>;  <span class="cm">// CSS: z-index:2, color:transparent</span>
+textarea.readOnly = <span class="kw">true</span>;
+textarea.value = <span class="fn">generatePlainText</span>(totalLines); <span class="cm">// full file content</span>
+
+<span class="cm">// Line numbers: z-index 3 — above textarea, clickable</span>
+<span class="kw">const</span> lineNumLayer = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+lineNumLayer.className = <span class="str">'virt-linenums'</span>; <span class="cm">// CSS: z-index:3</span>
+<span class="kw">const</span> lineNumPool = <span class="kw">new</span> <span class="fn">Map</span>();
+
+<span class="cm">// Code display: z-index 1 — behind textarea, syntax highlighted</span>
+<span class="kw">const</span> codeOverlay = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+codeOverlay.className = <span class="str">'virt-code-overlay'</span>; <span class="cm">// CSS: z-index:1</span>
+<span class="kw">const</span> codeLinePool = <span class="kw">new</span> <span class="fn">Map</span>();
+
+<span class="cm">// In render(), add/remove from both pools:</span>
+<span class="kw">for</span> (<span class="kw">let</span> i = rStart; i &lt;= rEnd; i++) {
+  <span class="kw">if</span> (!lineNumPool.<span class="fn">has</span>(i)) {
+    <span class="kw">const</span> ln = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+    ln.className = <span class="str">'virt-linenum'</span>;
+    ln.style.transform = <span class="str">`translateY(${i * LINE_HEIGHT}px)`</span>;
+    ln.textContent = i + <span class="num">1</span>;
+    ln.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () =&gt; <span class="fn">selectLine</span>(i));
+    lineNumLayer.<span class="fn">appendChild</span>(ln);
+    lineNumPool.<span class="fn">set</span>(i, ln);
+  }
+  <span class="kw">if</span> (!codeLinePool.<span class="fn">has</span>(i)) {
+    <span class="kw">const</span> cl = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+    cl.className = <span class="str">'virt-code-line'</span>;
+    cl.style.transform = <span class="str">`translateY(${i * LINE_HEIGHT}px)`</span>;
+    cl.innerHTML = <span class="fn">getHTMLLine</span>(i);
+    codeOverlay.<span class="fn">appendChild</span>(cl);
+    codeLinePool.<span class="fn">set</span>(i, cl);
+  }
+}</div>
+
+    <p style="margin-top:10px"><strong>Try it:</strong> Press <strong>Ctrl+F</strong> and search for text in the full demo below — the browser's native search works even though most lines aren't in the DOM, because the textarea contains all text.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 4. HORIZONTAL SCROLL SYNC -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num">4</span>
+      <h2>Horizontal Scroll Synchronization</h2>
+    </div>
+
+    <p>Since users interact with the transparent textarea (z-index 2), horizontal scrolling happens on the textarea. The code display (z-index 1) must follow. Sync <code>scrollLeft</code> from textarea to code overlay:</p>
+
+    <div class="code-block"><span class="cm">// Sync horizontal scroll: textarea → code display overlay</span>
+textarea.<span class="fn">addEventListener</span>(<span class="str">'scroll'</span>, () =&gt; {
+  codeOverlay.scrollLeft = textarea.scrollLeft;
+  <span class="fn">updateHScrollbar</span>();
+}, { passive: <span class="kw">true</span> });
+
+<span class="cm">// Width sync — all code lines share the same width</span>
+<span class="kw">function</span> <span class="fn">syncWidth</span>() {
+  <span class="kw">const</span> w = Math.<span class="fn">max</span>(textarea.scrollWidth, viewport.clientWidth - <span class="num">56</span>);
+  codeOverlay.style.width = (viewport.clientWidth - <span class="num">56</span>) + <span class="str">'px'</span>;
+  <span class="kw">for</span> (<span class="kw">const</span> [, el] <span class="kw">of</span> codeLinePool) {
+    el.style.minWidth = w + <span class="str">'px'</span>;
+  }
+}</div>
+
+    <p style="margin-top:10px">They also needed <strong>width synchronization</strong> — all code lines must share the same width (measured from the textarea's <code>scrollWidth</code>) to prevent horizontal scroll inconsistencies.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 5. POINTER EVENTS OPTIMIZATION -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num">5</span>
+      <h2>Pointer Events Optimization</h2>
+    </div>
+
+    <p>During scrolling, the browser checks what's under the cursor for hover states — causing <strong>forced reflows</strong> on every frame. The fix: set <code>pointerEvents: 'none'</code> during scroll, reset to <code>'auto'</code> after 50ms idle.</p>
+
+    <div class="code-block"><span class="cm">// CSS: .scrolling .virt-code-line { pointer-events: none; }</span>
+
+<span class="cm">// In the render() function, called on every scroll:</span>
+viewport.classList.<span class="fn">add</span>(<span class="str">'scrolling'</span>);        <span class="cm">// disable pointer-events via CSS</span>
+<span class="fn">clearTimeout</span>(state.scrollTimer);
+state.scrollTimer = <span class="fn">setTimeout</span>(() =&gt; {
+  viewport.classList.<span class="fn">remove</span>(<span class="str">'scrolling'</span>);   <span class="cm">// re-enable after 50ms idle</span>
+}, <span class="num">50</span>);</div>
+
+    <p style="margin-top:10px">Scroll the demo below — watch the log for pointer-events toggling:</p>
+    <div class="log-panel" id="log-pointer" style="max-height:100px"></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 6. SCROLL TO LINE (URL Hash) -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num">6</span>
+      <h2>Scroll to Line via URL Hash</h2>
+    </div>
+
+    <p>Codecov stores the target line in the URL hash (e.g. <code>#L500</code>) and scrolls to that line on page load. A flag prevents running it more than once:</p>
+
+    <div class="code-block"><span class="cm">// Select line — updates URL hash and highlights</span>
+<span class="kw">function</span> <span class="fn">selectLine</span>(idx) {
+  state.selectedLine = idx;
+  history.<span class="fn">replaceState</span>(<span class="kw">null</span>, <span class="str">''</span>, <span class="str">'#L'</span> + (idx + <span class="num">1</span>));
+  <span class="cm">// Toggle .selected / .highlighted on pool elements</span>
+  <span class="kw">for</span> (<span class="kw">const</span> [i, el] <span class="kw">of</span> lineNumPool)
+    el.classList.<span class="fn">toggle</span>(<span class="str">'selected'</span>, i === idx);
+  <span class="kw">for</span> (<span class="kw">const</span> [i, el] <span class="kw">of</span> codeLinePool)
+    el.classList.<span class="fn">toggle</span>(<span class="str">'highlighted'</span>, i === idx);
+}
+
+<span class="cm">// Scroll to line</span>
+<span class="kw">function</span> <span class="fn">scrollToLine</span>(n) {
+  viewport.scrollTop = Math.<span class="fn">max</span>(<span class="num">0</span>, n - <span class="num">1</span>) * LINE_HEIGHT;
+  <span class="fn">selectLine</span>(n - <span class="num">1</span>);
+}
+
+<span class="cm">// Read URL hash on init</span>
+<span class="kw">function</span> <span class="fn">readHashOnInit</span>() {
+  <span class="kw">const</span> match = location.hash.<span class="fn">match</span>(<span class="str">/^#L(\d+)$/</span>);
+  <span class="kw">if</span> (match) {
+    <span class="kw">const</span> line = <span class="fn">parseInt</span>(match[<span class="num">1</span>]);
+    <span class="kw">if</span> (line &gt; <span class="num">0</span> &amp;&amp; line &lt;= totalLines) <span class="fn">scrollToLine</span>(line);
+  }
+}
+<span class="fn">readHashOnInit</span>();</div>
+
+    <p style="margin-top:10px"><strong>Try it:</strong> Click a line number in the demo, or use the jump buttons. The URL hash updates and can be shared.</p>
+
+    <div class="btn-group" style="margin:10px 0">
+      <button class="btn btn-secondary jump-btn" data-line="1">Line 1</button>
+      <button class="btn btn-secondary jump-btn" data-line="5000">Line 5,000</button>
+      <button class="btn btn-secondary jump-btn" data-line="25000">Line 25,000</button>
+      <button class="btn btn-secondary jump-btn" data-line="49999">Line 49,999</button>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FULL DEMO -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num" style="background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.3);color:var(--green);">&#10003;</span>
+      <h2>Full Demo &mdash; All Solutions Combined</h2>
+    </div>
+
+    <p>50,000 lines with all 6 techniques: virtual list, overscan 45, z-index layering with textarea for Ctrl+F, horizontal scroll sync, pointer-events optimization, and URL hash scroll-to-line.</p>
+
+    <div class="btn-group" style="margin:10px 0">
+      <button class="btn btn-green" id="btn-50k">Render 50,000 Lines</button>
+    </div>
+
+    <div class="metric-row">
+      <div class="metric"><div class="metric-label">Total Lines</div><div class="metric-value" id="m2-total">—</div></div>
+      <div class="metric"><div class="metric-label">DOM Nodes</div><div class="metric-value good" id="m2-dom">—</div></div>
+      <div class="metric"><div class="metric-label">Init Time</div><div class="metric-value good" id="m2-time">—</div></div>
+      <div class="metric"><div class="metric-label">Selected Line</div><div class="metric-value" id="m2-selected">—</div></div>
+    </div>
+
+    <!-- The Codecov-style renderer -->
+    <div class="virt-renderer" id="full-renderer">
+      <div class="virt-viewport" id="viewport-full" style="height:450px">
+        <!-- Populated by JS: textarea + spacer + linenums layer + code layer -->
+      </div>
+      <div class="virt-hscrollbar-track" id="hscroll-track">
+        <div class="virt-hscrollbar-thumb" id="hscroll-thumb"></div>
+      </div>
+    </div>
+
+    <div class="log-panel" id="log-full" style="max-height:120px"></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- KEY TAKEAWAYS -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num" style="background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.3);color:var(--green);">&#10003;</span>
+      <h2>Key Takeaways</h2>
+    </div>
+    <ul class="bullets">
+      <li><strong>Virtualize the list</strong> — Use absolute positioning + <code>translateY</code>. DOM stays at ~110 nodes regardless of file size.</li>
+      <li><strong>Overscan = 45</strong> — Extra rows above/below the viewport prevent blank flashes during fast scrolling.</li>
+      <li><strong>Transparent textarea overlay</strong> — Preserves native browser Ctrl+F search. <code>z-index: 2</code>, <code>color: transparent</code>, <code>white-space: pre</code>.</li>
+      <li><strong>Z-index layering</strong> — Line numbers (z:3) above textarea (z:2) above code display (z:1). Each layer serves a specific interaction purpose.</li>
+      <li><strong>Sync horizontal scroll</strong> — Listen to textarea's scroll event, copy <code>scrollLeft</code> to code overlay. Use <code>{ passive: true }</code>.</li>
+      <li><strong>Disable pointer-events during scroll</strong> — Prevents forced reflows. Re-enable after 50ms idle.</li>
+      <li><strong>URL hash for line navigation</strong> — Set <code>scrollTop = line * LINE_HEIGHT</code> on load, with a flag to run only once.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// HELPERS
+// ============================================================
+function addLog(panelId, text, cls = '') {
+  const panel = document.getElementById(panelId);
+  if (!panel) return;
+  const line = document.createElement('div');
+  line.className = 'log-line' + (cls ? ' ' + cls : '');
+  line.textContent = text;
+  panel.appendChild(line);
+  panel.scrollTop = panel.scrollHeight;
+  while (panel.children.length > 50) panel.removeChild(panel.firstChild);
+}
+
+// ============================================================
+// CODE GENERATION (simulated TypeScript-like code)
+// ============================================================
+const CODE_TEMPLATES = [
+  (i) => `function process${i}(data: Record<string, any>) {`,
+  (i) => `  const result = data.filter((item) => item.id === ${i});`,
+  ()  => `  if (result.length === 0) return null;`,
+  (i) => `  // Process line ${i}: validate and transform`,
+  ()  => `  return { ...result[0], processed: true, timestamp: Date.now() };`,
+  ()  => `}`,
+  ()  => ``,
+  (i) => `export interface Config${i} {`,
+  ()  => `  enabled: boolean;`,
+  (i) => `  threshold: number; // default: ${i % 100}`,
+  ()  => `  mode: 'strict' | 'loose';`,
+  ()  => `}`,
+  ()  => ``,
+  (i) => `async function fetchData${i}(url: string): Promise<Response> {`,
+  (i) => `  const response = await fetch(\`\${url}/api/v${i % 3}/data\`);`,
+  ()  => `  if (!response.ok) throw new Error('Request failed');`,
+  ()  => `  return response.json();`,
+  ()  => `}`,
+  ()  => ``,
+  (i) => `class Handler${i} extends BaseHandler {`,
+  ()  => `  private cache = new Map<string, number>();`,
+  ()  => `  handle(req: Request) { return this.cache.get(req.id); }`,
+  ()  => `}`,
+  ()  => ``,
+];
+
+const HTML_TEMPLATES = [
+  (i) => `<span class="tk-kw">function</span> <span class="tk-fn">process${i}</span>(data: <span class="tk-type">Record</span>&lt;<span class="tk-type">string</span>, <span class="tk-type">any</span>&gt;) {`,
+  (i) => `  <span class="tk-kw">const</span> result = data.<span class="tk-fn">filter</span>((item) =&gt; item.id === <span class="tk-num">${i}</span>);`,
+  ()  => `  <span class="tk-kw">if</span> (result.length === <span class="tk-num">0</span>) <span class="tk-kw">return</span> <span class="tk-kw">null</span>;`,
+  (i) => `  <span class="tk-cm">// Process line ${i}: validate and transform</span>`,
+  ()  => `  <span class="tk-kw">return</span> { ...result[<span class="tk-num">0</span>], processed: <span class="tk-kw">true</span>, timestamp: Date.<span class="tk-fn">now</span>() };`,
+  ()  => `}`,
+  ()  => ``,
+  (i) => `<span class="tk-kw">export interface</span> <span class="tk-type">Config${i}</span> {`,
+  ()  => `  <span class="tk-fn">enabled</span>: <span class="tk-type">boolean</span>;`,
+  (i) => `  <span class="tk-fn">threshold</span>: <span class="tk-type">number</span>; <span class="tk-cm">// default: ${i % 100}</span>`,
+  ()  => `  <span class="tk-fn">mode</span>: <span class="tk-str">'strict'</span> | <span class="tk-str">'loose'</span>;`,
+  ()  => `}`,
+  ()  => ``,
+  (i) => `<span class="tk-kw">async function</span> <span class="tk-fn">fetchData${i}</span>(url: <span class="tk-type">string</span>): <span class="tk-type">Promise</span>&lt;<span class="tk-type">Response</span>&gt; {`,
+  (i) => `  <span class="tk-kw">const</span> response = <span class="tk-kw">await</span> <span class="tk-fn">fetch</span>(<span class="tk-str">\`\${url}/api/v${i % 3}/data\`</span>);`,
+  ()  => `  <span class="tk-kw">if</span> (!response.ok) <span class="tk-kw">throw new</span> <span class="tk-type">Error</span>(<span class="tk-str">'Request failed'</span>);`,
+  ()  => `  <span class="tk-kw">return</span> response.<span class="tk-fn">json</span>();`,
+  ()  => `}`,
+  ()  => ``,
+  (i) => `<span class="tk-kw">class</span> <span class="tk-type">Handler${i}</span> <span class="tk-kw">extends</span> <span class="tk-type">BaseHandler</span> {`,
+  ()  => `  <span class="tk-kw">private</span> <span class="tk-fn">cache</span> = <span class="tk-kw">new</span> <span class="tk-type">Map</span>&lt;<span class="tk-type">string</span>, <span class="tk-type">number</span>&gt;();`,
+  ()  => `  <span class="tk-fn">handle</span>(req: <span class="tk-type">Request</span>) { <span class="tk-kw">return</span> <span class="tk-kw">this</span>.cache.<span class="tk-fn">get</span>(req.id); }`,
+  ()  => `}`,
+  ()  => ``,
+];
+
+function getPlainLine(i) { return CODE_TEMPLATES[i % CODE_TEMPLATES.length](i); }
+function getHTMLLine(i) { return HTML_TEMPLATES[i % HTML_TEMPLATES.length](i); }
+
+// Generate full plain text for textarea (for Ctrl+F search)
+function generatePlainText(totalLines) {
+  const lines = [];
+  for (let i = 0; i < totalLines; i++) lines.push(getPlainLine(i));
+  return lines.join('\n');
+}
+
+// ============================================================
+// CONSTANTS
+// ============================================================
+const LINE_HEIGHT = 20;
+
+// ============================================================
+// SIMPLE VIRTUAL LIST (for Demo 1 — no textarea layer)
+// ============================================================
+function createSimpleVirtualList(viewport, totalLines, overscan, opts = {}) {
+  const spacer = document.createElement('div');
+  spacer.style.height = (totalLines * LINE_HEIGHT) + 'px';
+  spacer.style.width = '100%';
+  spacer.style.position = 'relative';
+  viewport.innerHTML = '';
+  viewport.appendChild(spacer);
+
+  const pool = new Map();
+  let scrollTimer = null;
+  let curOverscan = overscan;
+
+  function render() {
+    const scrollTop = viewport.scrollTop;
+    const viewH = viewport.clientHeight;
+    const vStart = Math.floor(scrollTop / LINE_HEIGHT);
+    const vEnd = Math.ceil((scrollTop + viewH) / LINE_HEIGHT);
+    const rStart = Math.max(0, vStart - curOverscan);
+    const rEnd = Math.min(totalLines - 1, vEnd + curOverscan);
+
+    for (const [idx, el] of pool) {
+      if (idx < rStart || idx > rEnd) { el.remove(); pool.delete(idx); }
+    }
+    for (let i = rStart; i <= rEnd; i++) {
+      if (!pool.has(i)) {
+        const el = document.createElement('div');
+        el.style.cssText = `position:absolute;top:0;left:0;width:100%;height:${LINE_HEIGHT}px;display:flex;font-family:'Cascadia Code','Fira Code',Consolas,monospace;font-size:13px;line-height:${LINE_HEIGHT}px;white-space:pre;transform:translateY(${i*LINE_HEIGHT}px)`;
+        el.innerHTML = `<span style="min-width:56px;padding:0 12px 0 8px;text-align:right;color:#64748b;user-select:none;border-right:1px solid #2a2d3e">${i+1}</span><span style="padding:0 16px;color:#c9d1d9">${getHTMLLine(i)}</span>`;
+        spacer.appendChild(el);
+        pool.set(i, el);
+      }
+    }
+
+    // Pointer events opt
+    viewport.classList.add('scrolling');
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      viewport.classList.remove('scrolling');
+      if (opts.onPointerRestore) opts.onPointerRestore();
+    }, 50);
+
+    if (opts.onUpdate) opts.onUpdate({ domCount: pool.size, visibleCount: vEnd - vStart, overscanCount: pool.size - (vEnd - vStart), rStart, rEnd, vStart, vEnd });
+    if (opts.onScroll) opts.onScroll();
+  }
+
+  viewport.addEventListener('scroll', render, { passive: true });
+  render();
+
+  return {
+    setOverscan(v) { curOverscan = v; render(); },
+    scrollToLine(n) { viewport.scrollTop = Math.max(0, n - 1) * LINE_HEIGHT; },
+    getPool() { return pool; },
+    destroy() { viewport.removeEventListener('scroll', render); },
+  };
+}
+
+// ============================================================
+// FULL CODECOV-STYLE VIRTUAL RENDERER
+// ============================================================
+function createCodecovRenderer(viewport, totalLines, overscan) {
+  const state = { selectedLine: -1, scrollTimer: null };
+
+  // --- Build DOM structure (matching blog's z-index layering) ---
+  viewport.innerHTML = '';
+
+  // Spacer — full virtual height
+  const spacer = document.createElement('div');
+  spacer.className = 'virt-spacer';
+  spacer.style.height = (totalLines * LINE_HEIGHT) + 'px';
+
+  // Textarea overlay — z-index 2, color transparent (enables Ctrl+F)
+  const textarea = document.createElement('textarea');
+  textarea.className = 'virt-textarea';
+  textarea.readOnly = true;
+  textarea.value = generatePlainText(totalLines);
+  textarea.style.height = (totalLines * LINE_HEIGHT) + 'px';
+
+  // Line numbers layer — z-index 3
+  const lineNumLayer = document.createElement('div');
+  lineNumLayer.className = 'virt-linenums';
+
+  // Code display overlay — z-index 1 (behind textarea, but visible)
+  const codeOverlay = document.createElement('div');
+  codeOverlay.className = 'virt-code-overlay';
+
+  spacer.appendChild(textarea);
+  spacer.appendChild(lineNumLayer);
+  spacer.appendChild(codeOverlay);
+  viewport.appendChild(spacer);
+
+  // --- Pools ---
+  const lineNumPool = new Map();
+  const codeLinePool = new Map();
+
+  // --- Horizontal scroll sync (blog's useLayoutEffect pattern) ---
+  textarea.addEventListener('scroll', () => {
+    codeOverlay.scrollLeft = textarea.scrollLeft;
+    updateHScrollbar();
+  }, { passive: true });
+
+  // --- Width sync (useSyncTotalWidth) ---
+  function syncWidth() {
+    const w = Math.max(textarea.scrollWidth, viewport.clientWidth - 56);
+    codeOverlay.style.width = (viewport.clientWidth - 56) + 'px';
+    // Each code line gets the measured width
+    for (const [, el] of codeLinePool) {
+      el.style.minWidth = w + 'px';
+    }
+  }
+
+  // --- useIsOverflowing (ResizeObserver for custom scrollbar) ---
+  const hTrack = document.getElementById('hscroll-track');
+  const hThumb = document.getElementById('hscroll-thumb');
+
+  function updateHScrollbar() {
+    const contentW = textarea.scrollWidth;
+    const viewW = viewport.clientWidth - 56;
+    if (contentW > viewW) {
+      hTrack.style.display = 'block';
+      const ratio = viewW / contentW;
+      hThumb.style.width = (ratio * 100) + '%';
+      hThumb.style.left = (textarea.scrollLeft / contentW * 100) + '%';
+    } else {
+      hTrack.style.display = 'none';
+    }
+  }
+
+  // Custom scrollbar drag
+  let dragging = false, dragStartX = 0, dragStartLeft = 0;
+  hThumb.addEventListener('mousedown', (e) => {
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartLeft = textarea.scrollLeft;
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - dragStartX;
+    const trackW = hTrack.clientWidth;
+    const contentW = textarea.scrollWidth;
+    textarea.scrollLeft = dragStartLeft + (dx / trackW) * contentW;
+    codeOverlay.scrollLeft = textarea.scrollLeft;
+    updateHScrollbar();
+  });
+  document.addEventListener('mouseup', () => { dragging = false; });
+
+  // --- Render function ---
+  function render() {
+    const scrollTop = viewport.scrollTop;
+    const viewH = viewport.clientHeight;
+    const vStart = Math.floor(scrollTop / LINE_HEIGHT);
+    const vEnd = Math.ceil((scrollTop + viewH) / LINE_HEIGHT);
+    const rStart = Math.max(0, vStart - overscan);
+    const rEnd = Math.min(totalLines - 1, vEnd + overscan);
+
+    // Remove out-of-range line numbers
+    for (const [idx, el] of lineNumPool) {
+      if (idx < rStart || idx > rEnd) { el.remove(); lineNumPool.delete(idx); }
+    }
+    // Remove out-of-range code lines
+    for (const [idx, el] of codeLinePool) {
+      if (idx < rStart || idx > rEnd) { el.remove(); codeLinePool.delete(idx); }
+    }
+
+    // Add missing elements
+    for (let i = rStart; i <= rEnd; i++) {
+      // Line number (z-index 3)
+      if (!lineNumPool.has(i)) {
+        const ln = document.createElement('div');
+        ln.className = 'virt-linenum' + (i === state.selectedLine ? ' selected' : '');
+        ln.style.transform = `translateY(${i * LINE_HEIGHT}px)`;
+        ln.textContent = i + 1;
+        ln.addEventListener('click', () => selectLine(i));
+        lineNumLayer.appendChild(ln);
+        lineNumPool.set(i, ln);
+      }
+
+      // Code line (z-index 1)
+      if (!codeLinePool.has(i)) {
+        const cl = document.createElement('div');
+        cl.className = 'virt-code-line' + (i === state.selectedLine ? ' highlighted' : '');
+        cl.style.transform = `translateY(${i * LINE_HEIGHT}px)`;
+        cl.innerHTML = getHTMLLine(i);
+        codeOverlay.appendChild(cl);
+        codeLinePool.set(i, cl);
+      }
+    }
+
+    // Pointer events optimization (blog's pattern)
+    viewport.classList.add('scrolling');
+    clearTimeout(state.scrollTimer);
+    state.scrollTimer = setTimeout(() => {
+      viewport.classList.remove('scrolling');
+      addLog('log-pointer', `[idle 50ms] pointer-events: auto`, 'highlight');
+    }, 50);
+
+    syncWidth();
+    updateHScrollbar();
+
+    // Metrics
+    const domCount = lineNumPool.size + codeLinePool.size;
+    document.getElementById('m2-dom').textContent = domCount;
+
+    return domCount;
+  }
+
+  // --- Select line (updates URL hash, like blog's scrollToIndex) ---
+  function selectLine(idx) {
+    state.selectedLine = idx;
+    history.replaceState(null, '', '#L' + (idx + 1));
+    document.getElementById('m2-selected').textContent = 'L' + (idx + 1);
+
+    // Update visual selection
+    for (const [i, el] of lineNumPool) {
+      el.classList.toggle('selected', i === idx);
+    }
+    for (const [i, el] of codeLinePool) {
+      el.classList.toggle('highlighted', i === idx);
+    }
+
+    addLog('log-full', `Selected line ${idx + 1} — URL hash updated to #L${idx + 1}`, 'info');
+  }
+
+  // --- Scroll to line (blog's scrollToIndex) ---
+  function scrollToLine(n) {
+    viewport.scrollTop = Math.max(0, n - 1) * LINE_HEIGHT;
+    selectLine(n - 1);
+  }
+
+  // --- Read URL hash on init (blog's useEffect with initialRender ref) ---
+  function readHashOnInit() {
+    const hash = location.hash;
+    const match = hash.match(/^#L(\d+)$/);
+    if (match) {
+      const line = parseInt(match[1]);
+      if (line > 0 && line <= totalLines) {
+        scrollToLine(line);
+      }
+    }
+  }
+
+  // --- Scroll event ---
+  viewport.addEventListener('scroll', () => {
+    render();
+    addLog('log-pointer', `[scroll] pointer-events: none`, 'warn');
+  }, { passive: true });
+
+  // Initial render
+  render();
+  readHashOnInit();
+
+  return { render, scrollToLine, selectLine, getDOM: () => lineNumPool.size + codeLinePool.size };
+}
+
+// ============================================================
+// DEMO 1: Render All vs Virtualized (simple)
+// ============================================================
+const DEMO1_LINES = 10000;
+let demo1List = null;
+let demo1Overscan = 20;
+
+document.getElementById('btn-render-all').addEventListener('click', () => {
+  const vp = document.getElementById('viewport1');
+  if (demo1List) { demo1List.destroy(); demo1List = null; }
+  vp.innerHTML = '';
+  vp.style.height = '400px';
+  vp.style.overflowY = 'auto';
+  addLog('log1', `Rendering ALL ${DEMO1_LINES.toLocaleString()} lines...`, 'warn');
+
+  const start = performance.now();
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < DEMO1_LINES; i++) {
+    const el = document.createElement('div');
+    el.style.cssText = `display:flex;height:${LINE_HEIGHT}px;font-family:'Cascadia Code',Consolas,monospace;font-size:13px;line-height:${LINE_HEIGHT}px;white-space:pre`;
+    el.innerHTML = `<span style="min-width:56px;padding:0 12px 0 8px;text-align:right;color:#64748b;user-select:none;border-right:1px solid #2a2d3e">${i+1}</span><span style="padding:0 16px;color:#c9d1d9">${getHTMLLine(i)}</span>`;
+    frag.appendChild(el);
+  }
+  vp.appendChild(frag);
+  const elapsed = performance.now() - start;
+
+  document.getElementById('m-total').textContent = DEMO1_LINES.toLocaleString();
+  document.getElementById('m-dom').textContent = DEMO1_LINES.toLocaleString();
+  document.getElementById('m-dom').className = 'metric-value bad';
+  document.getElementById('m-time').textContent = elapsed.toFixed(0) + 'ms';
+  document.getElementById('m-time').className = 'metric-value bad';
+  document.getElementById('m-visible').textContent = 'ALL';
+  addLog('log1', `Done in ${elapsed.toFixed(0)}ms — ${DEMO1_LINES.toLocaleString()} DOM nodes. Page likely froze.`, 'warn');
+});
+
+document.getElementById('btn-virtual').addEventListener('click', () => {
+  const vp = document.getElementById('viewport1');
+  vp.innerHTML = '';
+  vp.style.height = '400px';
+  vp.style.overflowY = 'auto';
+  addLog('log1', `Rendering ${DEMO1_LINES.toLocaleString()} lines VIRTUALIZED (overscan: ${demo1Overscan})...`, 'highlight');
+
+  const start = performance.now();
+  if (demo1List) demo1List.destroy();
+  demo1List = createSimpleVirtualList(vp, DEMO1_LINES, demo1Overscan, {
+    onUpdate(info) {
+      document.getElementById('m-dom').textContent = info.domCount;
+      document.getElementById('m-dom').className = 'metric-value good';
+      document.getElementById('m-visible').textContent = info.visibleCount;
+      document.getElementById('m-overscan-dom').textContent = info.domCount;
+      document.getElementById('m-overscan-vis').textContent = info.visibleCount;
+      document.getElementById('m-overscan-buf').textContent = info.overscanCount;
+    },
+    onScroll() { addLog('log-pointer', `[scroll] pointer-events: none`, 'warn'); },
+    onPointerRestore() { addLog('log-pointer', `[idle 50ms] pointer-events: auto`, 'highlight'); },
+  });
+  const elapsed = performance.now() - start;
+
+  document.getElementById('m-total').textContent = DEMO1_LINES.toLocaleString();
+  document.getElementById('m-time').textContent = elapsed.toFixed(1) + 'ms';
+  document.getElementById('m-time').className = 'metric-value good';
+  addLog('log1', `Done in ${elapsed.toFixed(1)}ms! Only ~${demo1List.getPool().size} DOM nodes.`, 'highlight');
+});
+
+// Overscan buttons
+document.querySelectorAll('.overscan-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.overscan-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    demo1Overscan = parseInt(btn.dataset.val);
+    if (demo1List) { demo1List.setOverscan(demo1Overscan); addLog('log1', `Overscan → ${demo1Overscan}`, 'info'); }
+  });
+});
+
+// ============================================================
+// FULL DEMO: 50K Lines Codecov-style
+// ============================================================
+let fullRenderer = null;
+
+document.getElementById('btn-50k').addEventListener('click', () => {
+  const TOTAL = 50000;
+  const vp = document.getElementById('viewport-full');
+
+  addLog('log-full', `Building ${TOTAL.toLocaleString()} lines with all optimizations...`, 'info');
+  const start = performance.now();
+
+  fullRenderer = createCodecovRenderer(vp, TOTAL, 45);
+
+  const elapsed = performance.now() - start;
+  document.getElementById('m2-total').textContent = TOTAL.toLocaleString();
+  document.getElementById('m2-time').textContent = elapsed.toFixed(0) + 'ms';
+  document.getElementById('m2-dom').textContent = fullRenderer.getDOM();
+
+  addLog('log-full', `Ready in ${elapsed.toFixed(0)}ms. DOM: ${fullRenderer.getDOM()} nodes. Try Ctrl+F to search!`, 'highlight');
+  addLog('log-full', `Click line numbers to select. Scroll to see virtual updates.`, 'info');
+
+  // Enable jump buttons
+  document.querySelectorAll('.jump-btn').forEach(btn => {
+    btn.onclick = () => {
+      if (fullRenderer) fullRenderer.scrollToLine(parseInt(btn.dataset.line));
+    };
+  });
+});
+
+// Check URL hash on page load
+window.addEventListener('hashchange', () => {
+  if (!fullRenderer) return;
+  const match = location.hash.match(/^#L(\d+)$/);
+  if (match) fullRenderer.scrollToLine(parseInt(match[1]));
+});
+</script>
+</body>
+</html>

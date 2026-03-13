@@ -6,6 +6,7 @@
   <title>Frontend Performance Optimization — Demos</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     :root {
       --bg: #0f1117;
@@ -289,6 +290,52 @@
     .category-rendering .card { --glow: rgba(34,197,94,.08); }
     .category-js .card        { --glow: rgba(234,179,8,.08); }
     .category-network .card   { --glow: rgba(6,182,212,.08); }
+    .category-usecase .card   { --glow: rgba(239,68,68,.08); }
+
+    /* Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 17, 23, .85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .nav-inner::-webkit-scrollbar { display: none; }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 14px 16px;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color .2s, border-color .2s;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+    }
+
+    .nav-link.active {
+      color: var(--accent-light);
+      border-bottom-color: var(--accent-light);
+    }
 
     /* Footer */
     footer {
@@ -316,15 +363,15 @@
       Frontend Performance
     </div>
     <h1>Optimization Techniques</h1>
-    <p>10 hands-on demos covering rendering, JavaScript, and network performance optimization.</p>
+    <p>10 hands-on demos + real-world use cases covering rendering, JavaScript, and network performance optimization.</p>
 
     <div class="stats">
       <div class="stat">
-        <div class="stat-value">10</div>
+        <div class="stat-value">10+</div>
         <div class="stat-label">Demos</div>
       </div>
       <div class="stat">
-        <div class="stat-value">3</div>
+        <div class="stat-value">4</div>
         <div class="stat-label">Categories</div>
       </div>
       <div class="stat">
@@ -334,10 +381,20 @@
     </div>
   </div>
 
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#rendering" class="nav-link">Rendering</a>
+      <a href="#javascript" class="nav-link">JavaScript</a>
+      <a href="#network" class="nav-link">Network & Assets</a>
+      <a href="#usecases" class="nav-link">Use Cases</a>
+    </div>
+  </nav>
+
   <div class="container">
 
     <!-- Rendering -->
-    <div class="section-header">
+    <div id="rendering" class="section-header" style="scroll-margin-top: 56px;">
       <h2>Rendering</h2>
     </div>
     <div class="grid category-rendering">
@@ -386,7 +443,7 @@
     </div>
 
     <!-- JavaScript -->
-    <div class="section-header">
+    <div id="javascript" class="section-header" style="scroll-margin-top: 56px;">
       <h2>JavaScript</h2>
     </div>
     <div class="grid category-js">
@@ -500,7 +557,7 @@
     </div>
 
     <!-- Network -->
-    <div class="section-header">
+    <div id="network" class="section-header" style="scroll-margin-top: 56px;">
       <h2>Network &amp; Assets</h2>
     </div>
     <div class="grid category-network">
@@ -570,11 +627,82 @@
       </div>
 
     </div>
+
+    <!-- Use Cases -->
+    <div id="usecases" class="section-header" style="scroll-margin-top: 56px;">
+      <h2>Real-World Use Cases</h2>
+    </div>
+    <div class="grid category-usecase">
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">UC-01</span>
+          <div class="card-tags">
+            <span class="tag tag-red">Perf</span>
+            <span class="tag tag-yellow">JS</span>
+            <span class="tag tag-purple">UX</span>
+          </div>
+        </div>
+        <div class="card-title">Reducing Text Input Lag</div>
+        <div class="card-desc">Recreating Grammarly's techniques to achieve ~91% input lag reduction: chunked underline updates via <code>requestAnimationFrame</code>, debounced suggestion processing, and smart UI collapsing.</div>
+        <div class="card-concepts">
+          <span class="concept">rAF Chunking</span>
+          <span class="concept">Debounce</span>
+          <span class="concept">Time Budget</span>
+          <span class="concept">INP</span>
+          <span class="concept">Main Thread</span>
+        </div>
+        <div class="card-actions">
+          <a href="./UseCase/reducing-text-input-lag/index.html" class="btn btn-primary">Open Demo →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-number">UC-02</span>
+          <div class="card-tags">
+            <span class="tag tag-red">Perf</span>
+            <span class="tag tag-cyan">DOM</span>
+            <span class="tag tag-yellow">JS</span>
+          </div>
+        </div>
+        <div class="card-title">Code Virtualization</div>
+        <div class="card-desc">Recreating Codecov's virtualized code renderer — render 50,000+ line files without crashing. Only visible rows exist in the DOM using overscan, <code>translateY</code>, and pointer-events optimization.</div>
+        <div class="card-concepts">
+          <span class="concept">Virtualization</span>
+          <span class="concept">Overscan</span>
+          <span class="concept">translateY</span>
+          <span class="concept">Pointer Events</span>
+          <span class="concept">Absolute Position</span>
+        </div>
+        <div class="card-actions">
+          <a href="./UseCase/code-virtualization/index.html" class="btn btn-primary">Open Demo →</a>
+        </div>
+      </div>
+
+    </div>
   </div>
 
   <footer>
     <p>Frontend Optimization Demos &mdash; open each demo in DevTools for best results.</p>
   </footer>
 
+  <script>
+    // Scroll-spy: highlight active nav link
+    const sections = document.querySelectorAll('.section-header[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => link.classList.remove('active'));
+          const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-60px 0px -60% 0px', threshold: 0 });
+
+    sections.forEach(s => observer.observe(s));
+  </script>
 </body>
 </html>

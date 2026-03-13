@@ -83,7 +83,7 @@ body {
 
 /* Bullet list */
 .bullets { list-style: none; display: flex; flex-direction: column; gap: 7px; }
-.bullets li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text-2); }
+.bullets li { font-size: 14px; color: var(--text-2); }
 .bullets li::before { content: '→'; color: var(--accent-light); font-weight: 700; flex-shrink: 0; }
 
 /* Buttons */

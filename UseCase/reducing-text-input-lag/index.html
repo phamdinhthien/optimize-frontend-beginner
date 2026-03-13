@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reducing Text Input Lag — Demo</title>
+  <link rel="stylesheet" href="../../demo-shared.css" />
+  <style>
+    /* Editor */
+    .editor-wrap {
+      position: relative;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .editor {
+      width: 100%; min-height: 120px; padding: 16px;
+      background: transparent; border: none; color: var(--text);
+      font-family: inherit; font-size: 15px; line-height: 1.65;
+      resize: vertical; outline: none;
+    }
+    .editor::placeholder { color: var(--muted); }
+
+    /* Floating button */
+    .floating-btn {
+      position: absolute; bottom: 10px; right: 10px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #22c55e; border: 2px solid #16a34a;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 14px; font-weight: 700;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 10;
+    }
+    .floating-btn.collapsed { opacity: 0; transform: scale(0.6); pointer-events: none; }
+
+    /* Underline marks */
+    .underline-layer {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none; overflow: hidden;
+    }
+    .u-mark {
+      position: absolute;
+      border-bottom: 2px wavy;
+      pointer-events: none;
+      height: 18px;
+    }
+    .u-mark.red { border-bottom-color: var(--red); }
+    .u-mark.yellow { border-bottom-color: var(--yellow); }
+    .u-mark.cyan { border-bottom-color: var(--cyan); }
+
+    /* Log panel */
+    .log-panel {
+      background: #0d0f14; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px 14px;
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 12px; line-height: 1.7; color: var(--muted);
+      max-height: 160px; overflow-y: auto; margin-top: 10px;
+    }
+    .log-panel .log-line { white-space: pre-wrap; }
+    .log-panel .log-line.highlight { color: var(--green); }
+    .log-panel .log-line.warn { color: var(--yellow); }
+    .log-panel .log-line.info { color: var(--accent-light); }
+
+    /* Flow diagram */
+    .flow {
+      display: flex; align-items: center; gap: 8px;
+      flex-wrap: wrap; margin: 14px 0;
+    }
+    .flow-step {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 14px;
+      font-size: 13px; color: var(--text-2); text-align: center;
+      min-width: 100px;
+    }
+    .flow-step strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 2px; }
+    .flow-step.bad { border-color: rgba(239,68,68,.4); background: rgba(239,68,68,.06); }
+    .flow-step.bad strong { color: var(--red); }
+    .flow-step.good { border-color: rgba(34,197,94,.4); background: rgba(34,197,94,.06); }
+    .flow-step.good strong { color: var(--green); }
+    .flow-arrow {
+      color: var(--muted); font-size: 18px; padding: 0 6px; flex-shrink: 0;
+    }
+
+    /* Chunk visualizer */
+    .chunk-viz {
+      display: flex; gap: 2px; flex-wrap: wrap; margin: 10px 0;
+      padding: 12px; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .chunk-block {
+      width: 6px; height: 6px; border-radius: 1px;
+      background: var(--border); transition: background 0.15s;
+    }
+    .chunk-block.done { background: var(--green); }
+    .chunk-block.active { background: var(--yellow); }
+    .chunk-block.pending { background: var(--border); }
+
+    /* Metric inline */
+    .metric-inline {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 6px 12px;
+      font-size: 13px; font-weight: 600; margin: 4px 4px 4px 0;
+    }
+    .metric-inline .val { color: var(--accent-light); }
+    .metric-inline .val.good { color: var(--green); }
+    .metric-inline .val.bad { color: var(--red); }
+
+    /* Code block */
+    .code-block {
+      background: #0d0f14; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 16px;
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 12.5px; line-height: 1.7; color: #c9d1d9;
+      overflow-x: auto; margin: 10px 0;
+      white-space: pre;
+    }
+    .code-block .kw { color: #ff7b72; }
+    .code-block .fn { color: #d2a8ff; }
+    .code-block .str { color: #a5d6ff; }
+    .code-block .cm { color: #8b949e; }
+    .code-block .num { color: #79c0ff; }
+
+    /* Section number badge */
+    .section-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(99,102,241,.15); border: 1px solid rgba(99,102,241,.3);
+      color: var(--accent-light); font-size: 13px; font-weight: 700;
+      margin-right: 8px; flex-shrink: 0;
+    }
+    .section-title-row {
+      display: flex; align-items: center; margin-bottom: 14px;
+    }
+    .section-title-row h2 { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+
+<nav class="demo-nav">
+  <a href="../../index.html" class="back">&larr; Back</a>
+  <span class="nav-title">Reducing Text Input Lag</span>
+  <span class="nav-badge">Use Case &middot; Grammarly</span>
+</nav>
+
+<div class="demo-container">
+  <div class="demo-hero">
+    <h1>Reducing Text Input Lag</h1>
+    <p>How Grammarly reduced input lag by ~91% using 3 simple techniques. Each section below explains one technique with a live interactive demo.</p>
+    <a href="https://www.grammarly.com/blog/engineering/reducing-text-input-lag/" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);text-decoration:none;padding:4px 10px;border:1px solid var(--border);border-radius:6px;margin-top:8px;transition:all .15s;" onmouseover="this.style.color='var(--accent-light)';this.style.borderColor='rgba(99,102,241,.4)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">Read the original blog post &rarr;</a>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- THE PROBLEM -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <h2>The Problem</h2>
+    <p>Grammarly's browser extension adds underlines, a floating button, and suggestion processing on top of every text editor. On every keystroke, the extension was doing <strong>all of this synchronously</strong>:</p>
+
+    <div class="flow">
+      <div class="flow-step bad">
+        <strong>Keystroke</strong>
+        User types
+      </div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step bad">
+        <strong>Overlap Check</strong>
+        Button vs text (~2ms)
+      </div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step bad">
+        <strong>ALL Underlines</strong>
+        Recalc positions (~500ms)
+      </div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step bad">
+        <strong>Suggestions</strong>
+        Full reprocess (~15ms)
+      </div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step bad">
+        <strong>Paint</strong>
+        Character appears
+      </div>
+    </div>
+
+    <p>Total: <strong>~517ms blocked</strong> before the character appears. With 1000 underlines in long documents, the user experiences half-second delays on every single keystroke.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TECHNIQUE 1: DEBOUNCE OVERLAP CHECK -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num">1</span>
+      <h2>Debounce the Overlap Check &mdash; Hide Button While Typing</h2>
+    </div>
+
+    <p><strong>What was happening:</strong> On every keystroke, Grammarly called <code>caretRangeFromPoint()</code> — an expensive DOM API — to check if its floating button overlapped the text cursor. This cost ~2ms per keystroke.</p>
+
+    <p style="margin-top:10px"><strong>The fix:</strong> Don't check overlap while typing. Simply hide the button when the user starts typing, and only show it back (with the overlap check) after the user <em>stops</em> typing for 500ms.</p>
+
+    <div class="code-block"><span class="kw">let</span> typingTimer = <span class="kw">null</span>;
+
+editor.<span class="fn">addEventListener</span>(<span class="str">'keydown'</span>, () => {
+  button.<span class="fn">collapse</span>();          <span class="cm">// instantly hide — no expensive check</span>
+  <span class="fn">clearTimeout</span>(typingTimer);
+  typingTimer = <span class="fn">setTimeout</span>(() => {
+    <span class="fn">expensiveOverlapCheck</span>(); <span class="cm">// only runs ONCE after typing stops</span>
+    button.<span class="fn">show</span>();
+  }, <span class="num">500</span>);
+});</div>
+
+    <p style="margin-top:10px"><strong>Try it:</strong> Type in the box below. Watch the green <strong>G</strong> button — it hides instantly while you type and reappears 500ms after you stop.</p>
+
+    <div class="editor-wrap" style="margin-top:10px">
+      <textarea class="editor" id="demo1-editor" placeholder="Type here... watch the green G button hide and reappear"></textarea>
+      <button class="floating-btn" id="demo1-btn">G</button>
+    </div>
+
+    <div class="log-panel" id="demo1-log"></div>
+
+    <p style="margin-top:12px;font-size:13px;color:var(--text-2)"><strong>Result:</strong> Saved ~2ms per keystroke. But more importantly, 9% fewer users disabled the Grammarly extension — they preferred the less-distracting experience of a button that hides during typing.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TECHNIQUE 2: CHUNKED UNDERLINE UPDATES -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num">2</span>
+      <h2>Chunked Underline Updates with requestAnimationFrame</h2>
+    </div>
+
+    <p><strong>What was happening:</strong> On every keystroke, Grammarly recalculated the position of <em>every</em> underline in the document. With 1000 underlines, each needing a DOM API call (~0.5ms each), that's <strong>500ms of blocking work</strong> per keystroke.</p>
+
+    <p style="margin-top:10px"><strong>The fix:</strong> Set a <strong>time budget</strong> per frame (e.g. 4ms). Process as many underlines as possible within that budget. When time runs out, use <code>requestAnimationFrame()</code> to schedule the rest for the next frame. Uses a <code>Set</code> to avoid duplicate processing.</p>
+
+    <div class="code-block"><span class="kw">const</span> TIME_BUDGET = <span class="num">4</span>; <span class="cm">// ms per frame</span>
+<span class="kw">let</span> pending = <span class="kw">new</span> <span class="fn">Set</span>();  <span class="cm">// underlines that need updating</span>
+
+<span class="kw">function</span> <span class="fn">processChunk</span>() {
+  <span class="kw">const</span> start = performance.<span class="fn">now</span>();
+
+  <span class="kw">for</span> (<span class="kw">const</span> id <span class="kw">of</span> pending) {
+    <span class="kw">if</span> (performance.<span class="fn">now</span>() - start > TIME_BUDGET) <span class="kw">break</span>; <span class="cm">// time's up!</span>
+    <span class="fn">updateUnderlinePosition</span>(id);  <span class="cm">// expensive DOM call</span>
+    pending.<span class="fn">delete</span>(id);
+  }
+
+  <span class="kw">if</span> (pending.size > <span class="num">0</span>) {
+    <span class="fn">requestAnimationFrame</span>(processChunk); <span class="cm">// continue next frame</span>
+  }
+}</div>
+
+    <p style="margin-top:10px"><strong>Try it:</strong> Click the buttons to see the difference. Each colored block = 1 underline. Watch how the <strong>chunked</strong> version processes in small batches across multiple frames instead of all at once.</p>
+
+    <div class="btn-group" style="margin:12px 0">
+      <button class="btn btn-red" id="demo2-sync">Sync: Update All at Once</button>
+      <button class="btn btn-green" id="demo2-chunked">Chunked: Time-Budgeted</button>
+      <button class="btn btn-secondary" id="demo2-reset">Reset</button>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <div class="metric-inline">Underlines: <span class="val" id="demo2-count">1000</span></div>
+      <div class="metric-inline">Sync time: <span class="val bad" id="demo2-sync-time">—</span></div>
+      <div class="metric-inline">Chunked first-frame: <span class="val good" id="demo2-chunk-time">—</span></div>
+      <div class="metric-inline">Frames used: <span class="val" id="demo2-frames">—</span></div>
+    </div>
+
+    <div class="chunk-viz" id="demo2-viz"></div>
+
+    <div class="log-panel" id="demo2-log" style="max-height:140px"></div>
+
+    <p style="margin-top:12px;font-size:13px;color:var(--text-2)"><strong>Result:</strong> First frame only blocks for ~4ms instead of ~500ms. The user sees their character appear immediately. The remaining 1000 underlines spread across ~125 frames (~2 seconds) — the UI stays fully responsive throughout. Up to <strong>50% input latency improvement</strong>.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TECHNIQUE 3: ASYNC SUGGESTION PROCESSING -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num">3</span>
+      <h2>Async Suggestion Processing &mdash; Buffer &amp; Debounce</h2>
+    </div>
+
+    <p><strong>What was happening:</strong> Suggestion updates were the <em>largest</em> latency contributor. Every keystroke triggered a full suggestion reprocess (~15ms), which also caused highlight and DOM updates.</p>
+
+    <p style="margin-top:10px"><strong>The key insight:</strong> Users don't interact with suggestions while typing. They type a phrase, then stop and look at suggestions. So it's safe to <strong>defer</strong> all suggestion processing until after typing stops.</p>
+
+    <p style="margin-top:10px"><strong>The fix:</strong> Buffer text revisions during typing. Only process suggestions after a 300ms pause. This turns 15ms of blocking work per keystroke into 0ms per keystroke + one 15ms batch at the end.</p>
+
+    <div class="code-block"><span class="kw">let</span> buffer = [];
+<span class="kw">let</span> timer = <span class="kw">null</span>;
+
+editor.<span class="fn">addEventListener</span>(<span class="str">'keydown'</span>, () => {
+  buffer.<span class="fn">push</span>(editor.value);   <span class="cm">// just buffer — O(1), no lag</span>
+  <span class="fn">clearTimeout</span>(timer);
+  timer = <span class="fn">setTimeout</span>(() => {
+    <span class="fn">processSuggestions</span>(buffer); <span class="cm">// runs ONCE after typing stops</span>
+    buffer = [];
+  }, <span class="num">300</span>);
+});</div>
+
+    <p style="margin-top:10px"><strong>Try it:</strong> Type in the box below. Watch the log — revisions are buffered during typing, then all processed at once when you stop.</p>
+
+    <div class="editor-wrap" style="margin-top:10px">
+      <textarea class="editor" id="demo3-editor" placeholder="Type a sentence here... suggestions process only after you stop"></textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <div class="metric-inline">Buffered revisions: <span class="val" id="demo3-buffered">0</span></div>
+      <div class="metric-inline">Suggestions processed: <span class="val good" id="demo3-processed">0</span></div>
+      <div class="metric-inline">Blocking work during typing: <span class="val good" id="demo3-blocked">0ms</span></div>
+    </div>
+
+    <div class="log-panel" id="demo3-log"></div>
+
+    <p style="margin-top:12px;font-size:13px;color:var(--text-2)"><strong>Result:</strong> Eliminated the largest lag contributor from the keystroke handler entirely. Combined with techniques 1 and 2, this brought total input lag down by <strong>~91%</strong>.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- COMBINED: ALL 3 TOGETHER -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num" style="background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.3);color:var(--green);">&#10003;</span>
+      <h2>All 3 Techniques Combined</h2>
+    </div>
+
+    <p>Here's what the optimized keystroke handler looks like with all three techniques applied:</p>
+
+    <div class="flow" style="margin-top:14px">
+      <div class="flow-step good">
+        <strong>Keystroke</strong>
+        User types
+      </div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step good">
+        <strong>Hide Button</strong>
+        Instant (~0ms)
+      </div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step good">
+        <strong>Chunk Underlines</strong>
+        ~4ms budget
+      </div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step good">
+        <strong>Buffer Revision</strong>
+        O(1) push
+      </div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step good">
+        <strong>Paint</strong>
+        Character appears!
+      </div>
+    </div>
+
+    <p style="margin-top:10px"><strong>After typing stops (300-500ms later):</strong></p>
+
+    <div class="flow" style="margin-top:6px">
+      <div class="flow-step" style="border-color:rgba(99,102,241,.3);background:rgba(99,102,241,.06)">
+        <strong>Overlap Check</strong>
+        Button reappears
+      </div>
+      <span class="flow-arrow">+</span>
+      <div class="flow-step" style="border-color:rgba(99,102,241,.3);background:rgba(99,102,241,.06)">
+        <strong>Remaining Underlines</strong>
+        Finish via rAF
+      </div>
+      <span class="flow-arrow">+</span>
+      <div class="flow-step" style="border-color:rgba(99,102,241,.3);background:rgba(99,102,241,.06)">
+        <strong>Process Suggestions</strong>
+        Batch all revisions
+      </div>
+    </div>
+
+    <p style="margin-top:14px"><strong>Try the final result:</strong> Type fast in the editor. The latency meter shows how long each keystroke blocks the main thread.</p>
+
+    <div class="editor-wrap" style="margin-top:10px">
+      <div class="underline-layer" id="demo-final-underlines"></div>
+      <textarea class="editor" id="demo-final-editor" placeholder="Type fast here to see ~4ms latency instead of ~167ms..."></textarea>
+      <button class="floating-btn" id="demo-final-btn">G</button>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <div class="metric-inline">Last keystroke: <span class="val good" id="final-last">—</span></div>
+      <div class="metric-inline">Avg latency: <span class="val good" id="final-avg">—</span></div>
+      <div class="metric-inline">Keystrokes: <span class="val" id="final-count">0</span></div>
+    </div>
+
+    <div class="log-panel" id="demo-final-log" style="max-height:120px"></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SUMMARY -->
+  <!-- ============================================================ -->
+  <div class="section">
+    <div class="section-title-row">
+      <span class="section-num" style="background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.3);color:var(--green);">&#10003;</span>
+      <h2>Key Takeaways</h2>
+    </div>
+    <ul class="bullets">
+      <li><strong>Don't do work the user won't see</strong> — If the user is actively typing, they're not looking at the button position or reading suggestions. Defer that work.</li>
+      <li><strong>Break long tasks into chunks</strong> — Use a time budget + <code>requestAnimationFrame</code> to spread work across frames. The browser stays responsive because you yield between chunks.</li>
+      <li><strong>Debounce expensive operations</strong> — Buffer inputs and batch-process them after a pause. This turns N expensive calls into 1.</li>
+      <li><strong>Measure with rAF</strong> — Use <code>performance.now()</code> at keydown and in the next <code>requestAnimationFrame</code> to measure real input-to-paint latency.</li>
+      <li><strong>Quick wins build momentum</strong> — Technique 1 (hiding the button) was a simple UX change that delivered immediate measurable improvement before tackling the harder problems.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// HELPERS
+// ============================================================
+function busyWait(ms) {
+  const end = performance.now() + ms;
+  while (performance.now() < end) {}
+}
+
+function addLog(panelId, text, cls = '') {
+  const panel = document.getElementById(panelId);
+  const line = document.createElement('div');
+  line.className = 'log-line' + (cls ? ' ' + cls : '');
+  line.textContent = text;
+  panel.appendChild(line);
+  panel.scrollTop = panel.scrollHeight;
+}
+
+function clearLog(panelId) {
+  document.getElementById(panelId).innerHTML = '';
+}
+
+// ============================================================
+// DEMO 1: Debounce Overlap Check
+// ============================================================
+(() => {
+  const editor = document.getElementById('demo1-editor');
+  const btn = document.getElementById('demo1-btn');
+  const logId = 'demo1-log';
+  let timer = null;
+  let keystrokeNum = 0;
+
+  editor.addEventListener('keydown', () => {
+    keystrokeNum++;
+    const n = keystrokeNum;
+
+    // Instantly collapse button — no expensive work
+    btn.classList.add('collapsed');
+    addLog(logId, `[keystroke ${n}] Button collapsed instantly (0ms work)`, 'highlight');
+
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      // Simulate expensive overlap check ONCE after typing stops
+      const start = performance.now();
+      busyWait(2);
+      const elapsed = (performance.now() - start).toFixed(1);
+      btn.classList.remove('collapsed');
+      addLog(logId, `[after 500ms pause] Overlap check ran (${elapsed}ms) — button shown`, 'info');
+    }, 500);
+  });
+})();
+
+// ============================================================
+// DEMO 2: Chunked Underline Updates
+// ============================================================
+(() => {
+  const TOTAL = 1000;
+  const WORK_PER_ITEM_MS = 0.5;
+  const TIME_BUDGET_MS = 4;
+  const viz = document.getElementById('demo2-viz');
+  const logId = 'demo2-log';
+
+  // Build visualization blocks
+  function buildViz() {
+    viz.innerHTML = '';
+    for (let i = 0; i < TOTAL; i++) {
+      const block = document.createElement('div');
+      block.className = 'chunk-block pending';
+      block.id = 'cb-' + i;
+      block.title = 'Underline #' + (i + 1);
+      viz.appendChild(block);
+    }
+  }
+  buildViz();
+
+  function resetViz() {
+    for (let i = 0; i < TOTAL; i++) {
+      document.getElementById('cb-' + i).className = 'chunk-block pending';
+    }
+    clearLog(logId);
+    document.getElementById('demo2-sync-time').textContent = '—';
+    document.getElementById('demo2-chunk-time').textContent = '—';
+    document.getElementById('demo2-frames').textContent = '—';
+  }
+
+  // SYNC: process all at once
+  document.getElementById('demo2-sync').addEventListener('click', () => {
+    resetViz();
+    addLog(logId, 'SYNC: Processing all ' + TOTAL + ' underlines at once...', 'warn');
+    const start = performance.now();
+
+    for (let i = 0; i < TOTAL; i++) {
+      busyWait(WORK_PER_ITEM_MS);
+      document.getElementById('cb-' + i).className = 'chunk-block done';
+    }
+
+    const elapsed = (performance.now() - start).toFixed(1);
+    document.getElementById('demo2-sync-time').textContent = elapsed + 'ms';
+    document.getElementById('demo2-frames').textContent = '1 (all blocked)';
+    addLog(logId, `Done! Blocked main thread for ${elapsed}ms`, 'warn');
+    addLog(logId, `User cannot interact until this finishes.`, 'warn');
+  });
+
+  // CHUNKED: time-budgeted with rAF
+  document.getElementById('demo2-chunked').addEventListener('click', () => {
+    resetViz();
+    addLog(logId, 'CHUNKED: Starting with ' + TIME_BUDGET_MS + 'ms budget per frame...', 'highlight');
+
+    const pending = new Set();
+    for (let i = 0; i < TOTAL; i++) pending.add(i);
+
+    let frameCount = 0;
+    let firstFrameTime = 0;
+
+    function processChunk() {
+      frameCount++;
+      const frameStart = performance.now();
+      let processed = 0;
+
+      for (const id of pending) {
+        if (performance.now() - frameStart > TIME_BUDGET_MS) break;
+        busyWait(WORK_PER_ITEM_MS);
+        pending.delete(id);
+        document.getElementById('cb-' + id).className = 'chunk-block done';
+        processed++;
+      }
+
+      const frameTime = (performance.now() - frameStart).toFixed(1);
+
+      if (frameCount === 1) {
+        firstFrameTime = frameTime;
+        document.getElementById('demo2-chunk-time').textContent = frameTime + 'ms';
+      }
+
+      addLog(logId, `  Frame ${frameCount}: processed ${processed} underlines in ${frameTime}ms (${pending.size} remaining)`, 'info');
+
+      // Mark next batch as active
+      let count = 0;
+      for (const id of pending) {
+        if (count++ >= 8) break;
+        document.getElementById('cb-' + id).className = 'chunk-block active';
+      }
+
+      if (pending.size > 0) {
+        requestAnimationFrame(processChunk);
+      } else {
+        document.getElementById('demo2-frames').textContent = frameCount + ' frames';
+        addLog(logId, `All done in ${frameCount} frames! First frame only blocked ${firstFrameTime}ms.`, 'highlight');
+        addLog(logId, `Browser stayed responsive between frames.`, 'highlight');
+      }
+    }
+
+    requestAnimationFrame(processChunk);
+  });
+
+  document.getElementById('demo2-reset').addEventListener('click', resetViz);
+})();
+
+// ============================================================
+// DEMO 3: Async Suggestion Processing
+// ============================================================
+(() => {
+  const editor = document.getElementById('demo3-editor');
+  const logId = 'demo3-log';
+  const bufferedEl = document.getElementById('demo3-buffered');
+  const processedEl = document.getElementById('demo3-processed');
+  const blockedEl = document.getElementById('demo3-blocked');
+
+  let buffer = [];
+  let timer = null;
+  let totalProcessed = 0;
+  let keystrokeNum = 0;
+
+  editor.addEventListener('keydown', () => {
+    keystrokeNum++;
+    buffer.push(keystrokeNum);
+    bufferedEl.textContent = buffer.length;
+    blockedEl.textContent = '0ms';
+    addLog(logId, `[keystroke ${keystrokeNum}] Buffered revision (no processing — 0ms blocked)`, 'highlight');
+
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const count = buffer.length;
+      addLog(logId, `[300ms pause detected] Processing ${count} buffered revisions...`, 'info');
+
+      const start = performance.now();
+      busyWait(15); // simulate suggestion processing
+      const elapsed = (performance.now() - start).toFixed(1);
+
+      totalProcessed += count;
+      processedEl.textContent = totalProcessed;
+      addLog(logId, `  Processed ${count} revisions in ${elapsed}ms (ran ONCE, not ${count} times)`, 'info');
+      addLog(logId, `  Saved: ${count} x 15ms = ${count * 15}ms of blocking work`, 'highlight');
+
+      buffer = [];
+      bufferedEl.textContent = '0';
+    }, 300);
+  });
+})();
+
+// ============================================================
+// DEMO FINAL: All 3 Combined
+// ============================================================
+(() => {
+  const UNDERLINE_COUNT = 200;
+  const WORK_PER_UNDERLINE = 0.5;
+  const TIME_BUDGET = 4;
+
+  const editor = document.getElementById('demo-final-editor');
+  const btn = document.getElementById('demo-final-btn');
+  const logId = 'demo-final-log';
+  const lastEl = document.getElementById('final-last');
+  const avgEl = document.getElementById('final-avg');
+  const countEl = document.getElementById('final-count');
+
+  // Populate underline marks
+  const ulContainer = document.getElementById('demo-final-underlines');
+  const colors = ['red', 'yellow', 'cyan'];
+  for (let i = 0; i < 20; i++) {
+    const m = document.createElement('div');
+    m.className = 'u-mark ' + colors[i % 3];
+    m.style.top = (10 + Math.random() * 90) + 'px';
+    m.style.left = (Math.random() * 80) + '%';
+    m.style.width = (30 + Math.random() * 60) + 'px';
+    ulContainer.appendChild(m);
+  }
+
+  let latencies = [];
+
+  // Technique 1: debounce button
+  let btnTimer = null;
+  function hideButton() {
+    btn.classList.add('collapsed');
+    clearTimeout(btnTimer);
+    btnTimer = setTimeout(() => {
+      busyWait(2);
+      btn.classList.remove('collapsed');
+    }, 500);
+  }
+
+  // Technique 2: chunked underlines
+  let pending = new Set();
+  let isProcessing = false;
+
+  function queueUnderlines() {
+    for (let i = 0; i < UNDERLINE_COUNT; i++) pending.add(i);
+    if (!isProcessing) {
+      isProcessing = true;
+      processChunk();
+    }
+  }
+
+  function processChunk() {
+    const start = performance.now();
+    for (const id of pending) {
+      if (performance.now() - start > TIME_BUDGET) break;
+      busyWait(WORK_PER_UNDERLINE);
+      pending.delete(id);
+    }
+    if (pending.size > 0) {
+      requestAnimationFrame(processChunk);
+    } else {
+      isProcessing = false;
+    }
+  }
+
+  // Technique 3: buffer suggestions
+  let suggBuffer = [];
+  let suggTimer = null;
+
+  function bufferSuggestion() {
+    suggBuffer.push(1);
+    clearTimeout(suggTimer);
+    suggTimer = setTimeout(() => {
+      busyWait(15);
+      const count = suggBuffer.length;
+      addLog(logId, `[idle] Processed ${count} buffered suggestions + overlap check`, 'info');
+      suggBuffer = [];
+    }, 300);
+  }
+
+  // Combined handler
+  let keystrokeNum = 0;
+
+  editor.addEventListener('keydown', () => {
+    const start = performance.now();
+    keystrokeNum++;
+
+    hideButton();
+    queueUnderlines();
+    bufferSuggestion();
+
+    requestAnimationFrame(() => {
+      const latency = performance.now() - start;
+      latencies.push(latency);
+      const avg = latencies.reduce((a, b) => a + b, 0) / latencies.length;
+
+      lastEl.textContent = latency.toFixed(1) + 'ms';
+      lastEl.className = 'val ' + (latency > 16 ? 'bad' : 'good');
+      avgEl.textContent = avg.toFixed(1) + 'ms';
+      avgEl.className = 'val ' + (avg > 16 ? 'bad' : 'good');
+      countEl.textContent = latencies.length;
+
+      if (keystrokeNum <= 10 || keystrokeNum % 5 === 0) {
+        addLog(logId, `[keystroke ${keystrokeNum}] Latency: ${latency.toFixed(1)}ms (avg: ${avg.toFixed(1)}ms)`, latency > 16 ? 'warn' : 'highlight');
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
