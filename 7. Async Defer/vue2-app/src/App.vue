@@ -1,6 +1,6 @@
 <template>
   <div id="app">
-    <h1>Vue 2 Demo App</h1>
+    <h1>Vue 2 Demo</h1>
     
     <!-- Counter Component -->
     <counter-component></counter-component>

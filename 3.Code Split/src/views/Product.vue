@@ -2,13 +2,13 @@
   <div class="product">
     <div class="page-header">
       <div>
-        <div class="page-badge">Lazy-loaded route chunk</div>
-        <h1>Products</h1>
-        <p>This page was loaded as a separate JS chunk via Vue Router lazy loading.</p>
+        <div class="page-badge">Route chunk lazy-load</div>
+        <h1>Sản Phẩm</h1>
+        <p>Trang này được tải dưới dạng JS chunk riêng biệt qua Vue Router lazy loading.</p>
       </div>
       <div class="header-actions">
-        <button @click="loadProductModal" class="btn btn-primary">+ Add Product</button>
-        <router-link to="/" class="btn btn-secondary">← Home</router-link>
+        <button @click="loadProductModal" class="btn btn-primary">+ Thêm Sản Phẩm</button>
+        <router-link to="/" class="btn btn-secondary">← Trang Chủ</router-link>
       </div>
     </div>
 
@@ -21,7 +21,7 @@
           <h3>{{ product.name }}</h3>
           <div class="product-price">{{ formatPrice(product.price) }}</div>
           <p class="product-description">{{ product.description }}</p>
-          <button class="btn btn-outline">View details</button>
+          <button class="btn btn-outline">Xem chi tiết</button>
         </div>
       </div>
     </div>
@@ -44,10 +44,10 @@ export default {
   setup() {
     const showModal = ref(false)
     const products = ref([
-      { id: 1, name: 'iPhone 15 Pro', price: 25000000, description: 'Premium smartphone with A17 Pro chip' },
-      { id: 2, name: 'Samsung Galaxy S24', price: 22000000, description: 'Android flagship with built-in AI' },
-      { id: 3, name: 'Google Pixel 8', price: 18000000, description: 'Pure Android experience with AI camera' },
-      { id: 4, name: 'OnePlus 12', price: 20000000, description: 'Performance flagship with fast charging' },
+      { id: 1, name: 'iPhone 15 Pro', price: 25000000, description: 'Smartphone cao cấp với chip A17 Pro' },
+      { id: 2, name: 'Samsung Galaxy S24', price: 22000000, description: 'Flagship Android tích hợp AI' },
+      { id: 3, name: 'Google Pixel 8', price: 18000000, description: 'Trải nghiệm Android thuần với camera AI' },
+      { id: 4, name: 'OnePlus 12', price: 20000000, description: 'Flagship hiệu năng với sạc nhanh' },
     ])
     const loadProductModal = () => { showModal.value = true }
     const closeProductModal = () => { showModal.value = false }

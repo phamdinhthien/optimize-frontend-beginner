@@ -1,15 +1,15 @@
 <template>
   <div class="todo-list">
-    <h2>Todo List Demo</h2>
-    
+    <h2>Demo Todo List</h2>
+
     <!-- Add new todo -->
     <div class="add-todo">
-      <input 
-        v-model="newTodo" 
+      <input
+        v-model="newTodo"
         @keyup.enter="addTodo"
-        placeholder="Enter a new todo"
+        placeholder="Nhập todo mới"
       >
-      <button @click="addTodo">Add</button>
+      <button @click="addTodo">Thêm</button>
     </div>
 
     <!-- Todo list -->
@@ -25,7 +25,7 @@
         <button @click="removeTodo(index)" class="delete">×</button>
       </li>
     </ul>
-    <p v-else>No todos yet. Add some!</p>
+    <p v-else>Chưa có todo nào. Hãy thêm vào!</p>
   </div>
 </template>
 

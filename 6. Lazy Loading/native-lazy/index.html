@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,7 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../index.html" class="back">← Back</a>
+  <a href="../index.html" class="back">← Quay lại</a>
   <span class="nav-title">Native Lazy Loading</span>
   <span class="nav-badge">06 · Network</span>
 </nav>
@@ -17,44 +17,44 @@
 <div class="container">
   <header>
     <h1>Native Lazy Loading</h1>
-    <p class="subtitle">Using the <code>loading="lazy"</code> HTML attribute</p>
+    <p class="subtitle">Dùng thuộc tính HTML <code>loading="lazy"</code></p>
   </header>
 
   <nav>
-    <a href="../index.html" class="nav-back">← All Demos</a>
+    <a href="../index.html" class="nav-back">← Tất cả Demo</a>
   </nav>
 
   <div class="browser-info">
-    <h3>Browser Support</h3>
+    <h3>Hỗ Trợ Trình Duyệt</h3>
     <p id="browser-support-status"></p>
   </div>
 
   <div class="intro">
-    <h2>How it works</h2>
-    <p>Native lazy loading is built into the browser. Add <code>loading="lazy"</code> to any <code>&lt;img&gt;</code> tag and the browser automatically defers loading until the image is near the viewport.</p>
+    <h2>Cách hoạt động</h2>
+    <p>Native lazy loading được tích hợp sẵn trong trình duyệt. Thêm <code>loading="lazy"</code> vào thẻ <code>&lt;img&gt;</code> bất kỳ và trình duyệt sẽ tự động trì hoãn tải cho đến khi ảnh gần viewport.</p>
   </div>
 
   <div class="controls">
-    <h3>Controls</h3>
+    <h3>Điều Khiển</h3>
     <button class="btn btn-primary" onclick="toggleLazyLoading()">
-      <span id="toggle-text">Disable Lazy Loading</span>
+      <span id="toggle-text">Tắt Lazy Loading</span>
     </button>
-    <button class="btn btn-secondary" onclick="reloadPage()">Reload Page</button>
-    <button class="btn btn-success" onclick="scrollToTop()">Scroll to Top</button>
+    <button class="btn btn-secondary" onclick="reloadPage()">Tải Lại Trang</button>
+    <button class="btn btn-success" onclick="scrollToTop()">Lên Đầu Trang</button>
   </div>
 
   <div class="stats">
     <div class="stat-item">
       <span class="stat-number" id="images-loaded">0</span>
-      <span class="stat-label">Loaded</span>
+      <span class="stat-label">Đã Tải</span>
     </div>
     <div class="stat-item">
       <span class="stat-number" id="total-images">20</span>
-      <span class="stat-label">Total</span>
+      <span class="stat-label">Tổng</span>
     </div>
     <div class="stat-item">
       <span class="stat-number" id="network-saved">0</span>
-      <span class="stat-label">Saved Requests</span>
+      <span class="stat-label">Request Tiết Kiệm</span>
     </div>
     <div class="stat-item">
       <span class="stat-number" id="lazy-status">ON</span>
@@ -63,13 +63,13 @@
   </div>
 
   <div class="demo-info">
-    <h3>How to Test</h3>
+    <h3>Cách Kiểm Tra</h3>
     <ol>
-      <li>Open DevTools (F12) → <strong>Network tab</strong></li>
-      <li>Reload the page to clear cache</li>
-      <li>Observe: only the first few images load initially</li>
-      <li>Scroll down to see images load in batches</li>
-      <li>Toggle lazy loading to compare behavior</li>
+      <li>Mở DevTools (F12) → <strong>tab Network</strong></li>
+      <li>Reload trang để xoá cache</li>
+      <li>Quan sát: chỉ một vài ảnh đầu tiên được tải ban đầu</li>
+      <li>Cuộn xuống để thấy ảnh tải theo lô</li>
+      <li>Bật/tắt lazy loading để so sánh hành vi</li>
     </ol>
   </div>
 

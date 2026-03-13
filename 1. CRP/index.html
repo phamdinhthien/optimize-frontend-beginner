@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -38,7 +38,7 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../index.html" class="back">← Back</a>
+  <a href="../index.html" class="back">← Quay lại</a>
   <span class="nav-title">Critical Rendering Path</span>
   <span class="nav-badge">01 · Rendering</span>
 </nav>
@@ -46,27 +46,27 @@
 <div class="demo-container">
   <div class="demo-hero">
     <h1>Critical Rendering Path</h1>
-    <p>Understand how browsers parse HTML, build DOM & CSSOM, and paint pixels to screen.</p>
+    <p>Hiểu cách trình duyệt parse HTML, xây dựng DOM & CSSOM, và paint pixel lên màn hình.</p>
   </div>
 
   <div class="tip">
     <span>💡</span>
-    <span>Open <strong>DevTools → Performance tab</strong>, record a trace, then click the buttons below to observe reflow and repaint events in the timeline.</span>
+    <span>Mở <strong>DevTools → tab Performance</strong>, ghi lại trace, sau đó click các nút bên dưới để quan sát sự kiện reflow và repaint trong timeline.</span>
   </div>
 
   <div class="section">
-    <h2>Browser Rendering Pipeline</h2>
-    <div class="pipeline-step"><div class="step-num">1</div><div class="step-info"><strong>Parse HTML</strong><span>Tokenize HTML → build DOM tree</span></div></div>
-    <div class="pipeline-step"><div class="step-num">2</div><div class="step-info"><strong>Parse CSS</strong><span>Parse stylesheets → build CSSOM tree</span></div></div>
-    <div class="pipeline-step"><div class="step-num">3</div><div class="step-info"><strong>Render Tree</strong><span>Combine DOM + CSSOM, exclude hidden nodes</span></div></div>
-    <div class="pipeline-step"><div class="step-num">4</div><div class="step-info"><strong>Layout</strong><span>Calculate element positions & sizes (Box Model)</span></div></div>
-    <div class="pipeline-step"><div class="step-num">5</div><div class="step-info"><strong>Paint</strong><span>Determine how to draw each element</span></div></div>
-    <div class="pipeline-step"><div class="step-num">6</div><div class="step-info"><strong>Layerize</strong><span>Create compositor layer tree</span></div></div>
-    <div class="pipeline-step"><div class="step-num">7</div><div class="step-info"><strong>Composite</strong><span>GPU thread draws layers to screen</span></div></div>
+    <h2>Luồng Render (Rendering Pipeline)</h2>
+    <div class="pipeline-step"><div class="step-num">1</div><div class="step-info"><strong>Parse HTML</strong><span>Tokenize HTML → xây dựng DOM tree</span></div></div>
+    <div class="pipeline-step"><div class="step-num">2</div><div class="step-info"><strong>Parse CSS</strong><span>Parse stylesheet → xây dựng CSSOM tree</span></div></div>
+    <div class="pipeline-step"><div class="step-num">3</div><div class="step-info"><strong>Render Tree</strong><span>Kết hợp DOM + CSSOM, bỏ qua node ẩn</span></div></div>
+    <div class="pipeline-step"><div class="step-num">4</div><div class="step-info"><strong>Layout</strong><span>Tính toán vị trí & kích thước phần tử (Box Model)</span></div></div>
+    <div class="pipeline-step"><div class="step-num">5</div><div class="step-info"><strong>Paint</strong><span>Xác định cách vẽ từng phần tử</span></div></div>
+    <div class="pipeline-step"><div class="step-num">6</div><div class="step-info"><strong>Layerize</strong><span>Tạo cây compositor layer</span></div></div>
+    <div class="pipeline-step"><div class="step-num">7</div><div class="step-info"><strong>Composite</strong><span>GPU thread vẽ các layer lên màn hình</span></div></div>
   </div>
 
   <div class="section">
-    <h2>Interactive Demo</h2>
+    <h2>Demo Tương Tác</h2>
     <div class="box-row">
       <div class="box box-1" id="box1">Box 1</div>
       <div class="box box-2" id="box2">Box 2</div>
@@ -75,18 +75,18 @@
     <div class="btn-group">
       <button class="btn btn-primary" onclick="triggerReflow()">Trigger Reflow</button>
       <button class="btn btn-green" onclick="triggerRepaint()">Trigger Repaint</button>
-      <button class="btn btn-secondary" onclick="addElement()">Add Element</button>
+      <button class="btn btn-secondary" onclick="addElement()">Thêm Phần Tử</button>
     </div>
     <div id="added-elements"></div>
   </div>
 
   <div class="section">
-    <h2>DevTools Tips</h2>
+    <h2>Mẹo DevTools</h2>
     <ul class="bullets">
-      <li><strong>Performance tab</strong> — Record a trace to see Layout, Paint, Composite events in timeline</li>
-      <li><strong>Network tab</strong> — Observe the order HTML, CSS, JS resources are fetched</li>
-      <li><strong>Rendering tab</strong> — Enable "Paint flashing" to highlight repainted regions in green</li>
-      <li><strong>Layers tab</strong> — Inspect compositor layers created by the browser</li>
+      <li><strong>Tab Performance</strong> — Ghi trace để xem sự kiện Layout, Paint, Composite trong timeline</li>
+      <li><strong>Tab Network</strong> — Quan sát thứ tự fetch tài nguyên HTML, CSS, JS</li>
+      <li><strong>Tab Rendering</strong> — Bật "Paint flashing" để highlight vùng được repaint bằng màu xanh</li>
+      <li><strong>Tab Layers</strong> — Kiểm tra compositor layer do trình duyệt tạo ra</li>
     </ul>
   </div>
 </div>

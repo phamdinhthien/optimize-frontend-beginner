@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Long Task Optimization — Demo</title>
+  <title>Tối Ưu Long Task — Demo</title>
   <link rel="stylesheet" href="../demo-shared.css" />
   <style>
     .metric-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 12px; margin-bottom: 16px; }
@@ -15,74 +15,74 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../index.html" class="back">← Back</a>
-  <span class="nav-title">Long Task Optimization</span>
+  <a href="../index.html" class="back">← Quay lại</a>
+  <span class="nav-title">Tối Ưu Long Task</span>
   <span class="nav-badge">10 · JavaScript</span>
 </nav>
 
 <div class="demo-container">
   <div class="demo-hero">
-    <h1>Long Task Optimization</h1>
-    <p>Break up JavaScript tasks &gt;50ms to keep the main thread responsive and improve INP.</p>
+    <h1>Tối Ưu Long Task</h1>
+    <p>Chia nhỏ các JavaScript task &gt;50ms để giữ main thread luôn responsive và cải thiện INP.</p>
   </div>
 
   <div class="tip">
     <span>💡</span>
-    <span>Open <strong>DevTools → Performance tab</strong>, start recording, click "Process Data", then stop recording. Look for red-flagged Long Tasks in the timeline.</span>
+    <span>Mở <strong>DevTools → tab Performance</strong>, bắt đầu ghi, click "Xử Lý Dữ Liệu", rồi dừng ghi. Tìm Long Task được đánh cờ đỏ trong timeline.</span>
   </div>
 
   <div class="tabs">
-    <button class="tab active" data-tab="unoptimized">Unoptimized</button>
+    <button class="tab active" data-tab="unoptimized">Chưa tối ưu</button>
     <button class="tab" data-tab="worker">Web Worker</button>
     <button class="tab" data-tab="split">Task Splitting</button>
   </div>
 
   <div class="metric-row">
     <div class="metric">
-      <div class="metric-label">Task Duration</div>
+      <div class="metric-label">Thời Lượng Task</div>
       <div class="metric-value" id="duration">—</div>
     </div>
     <div class="metric">
-      <div class="metric-label">Status</div>
-      <div class="metric-value" id="status">Ready</div>
+      <div class="metric-label">Trạng Thái</div>
+      <div class="metric-value" id="status">Sẵn Sàng</div>
     </div>
   </div>
 
   <div class="tab-content active section" id="unoptimized">
-    <h2>Unoptimized — Blocks Main Thread</h2>
-    <p style="margin-bottom:14px;font-size:14px;color:var(--text-2)">Calculates sum of squares on the main thread. The counter animation freezes while processing — this is the Long Task blocking UI.</p>
+    <h2>Chưa Tối Ưu — Chặn Main Thread</h2>
+    <p style="margin-bottom:14px;font-size:14px;color:var(--text-2)">Tính tổng bình phương trên main thread. Animation counter đóng băng trong khi xử lý — đây là Long Task đang chặn UI.</p>
     <div class="btn-group" style="margin-bottom:14px">
-      <button class="btn btn-primary" id="run-unoptimized">Process Data</button>
+      <button class="btn btn-primary" id="run-unoptimized">Xử Lý Dữ Liệu</button>
     </div>
     <div class="progress-wrap"><div class="progress-bar" id="progress-unoptimized"></div></div>
   </div>
 
   <div class="tab-content section" id="worker">
-    <h2>Web Worker — Off Main Thread</h2>
-    <p style="margin-bottom:14px;font-size:14px;color:var(--text-2)">Moves the calculation to a background thread using Web Worker. The UI stays fully responsive during processing.</p>
+    <h2>Web Worker — Ngoài Main Thread</h2>
+    <p style="margin-bottom:14px;font-size:14px;color:var(--text-2)">Chuyển tính toán sang luồng nền bằng Web Worker. UI vẫn hoàn toàn responsive trong khi xử lý.</p>
     <div class="btn-group" style="margin-bottom:14px">
-      <button class="btn btn-green" id="run-worker">Process Data</button>
+      <button class="btn btn-green" id="run-worker">Xử Lý Dữ Liệu</button>
     </div>
     <div class="progress-wrap"><div class="progress-bar" id="progress-worker"></div></div>
   </div>
 
   <div class="tab-content section" id="split">
-    <h2>Task Splitting — Yield to Browser</h2>
-    <p style="margin-bottom:14px;font-size:14px;color:var(--text-2)">Breaks the calculation into small chunks using <code>setTimeout</code> to yield between chunks, keeping the main thread free for user interactions.</p>
+    <h2>Task Splitting — Nhường cho Trình Duyệt</h2>
+    <p style="margin-bottom:14px;font-size:14px;color:var(--text-2)">Chia tính toán thành các chunk nhỏ dùng <code>setTimeout</code> để nhường giữa các chunk, giữ main thread rảnh cho tương tác người dùng.</p>
     <div class="btn-group" style="margin-bottom:14px">
-      <button class="btn btn-secondary" id="run-split">Process Data</button>
+      <button class="btn btn-secondary" id="run-split">Xử Lý Dữ Liệu</button>
     </div>
     <div class="progress-wrap"><div class="progress-bar" id="progress-split"></div></div>
   </div>
 
   <div class="section" style="margin-top:14px">
-    <h2>Key Concepts</h2>
+    <h2>Khái Niệm Chính</h2>
     <ul class="bullets">
-      <li><strong>Long Task</strong> — any JS task that blocks the main thread for &gt;50ms</li>
-      <li><strong>Web Worker</strong> — runs JS in a background thread, can't touch the DOM</li>
-      <li><strong>Task splitting</strong> — use <code>setTimeout(fn, 0)</code> to yield between chunks</li>
-      <li><strong>Scheduler API</strong> — <code>scheduler.postTask()</code> for priority-based scheduling</li>
-      <li><strong>INP</strong> — Interaction to Next Paint, affected directly by long tasks</li>
+      <li><strong>Long Task</strong> — bất kỳ JS task nào chặn main thread quá 50ms</li>
+      <li><strong>Web Worker</strong> — chạy JS ở luồng nền, không thể tương tác với DOM</li>
+      <li><strong>Task splitting</strong> — dùng <code>setTimeout(fn, 0)</code> để nhường giữa các chunk</li>
+      <li><strong>Scheduler API</strong> — <code>scheduler.postTask()</code> để lên lịch theo độ ưu tiên</li>
+      <li><strong>INP</strong> — Interaction to Next Paint, bị ảnh hưởng trực tiếp bởi long task</li>
     </ul>
   </div>
 </div>

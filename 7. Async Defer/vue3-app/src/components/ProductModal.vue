@@ -3,8 +3,8 @@
     <div class="modal-content" @click.stop>
       <div class="modal-header">
         <div>
-          <div class="modal-badge">Lazy-loaded chunk</div>
-          <h2>Add Product</h2>
+          <div class="modal-badge">Chunk lazy-load</div>
+          <h2>Thêm Sản Phẩm</h2>
         </div>
         <button @click="closeModal" class="close-btn">✕</button>
       </div>
@@ -13,37 +13,37 @@
         <div class="chunk-info">
           <span class="chunk-icon">📦</span>
           <div>
-            <div class="chunk-title">This component was lazy loaded!</div>
-            <div class="chunk-desc">Check DevTools → Network for the <code>ProductModal-*.js</code> chunk.</div>
+            <div class="chunk-title">Component này vừa được lazy load!</div>
+            <div class="chunk-desc">Kiểm tra DevTools → Network để xem chunk <code>ProductModal-*.js</code>.</div>
           </div>
         </div>
 
         <form @submit.prevent="handleSubmit" class="product-form">
           <div class="form-group">
-            <label for="name">Product name</label>
-            <input id="name" v-model="form.name" type="text" placeholder="Enter product name" required />
+            <label for="name">Tên sản phẩm</label>
+            <input id="name" v-model="form.name" type="text" placeholder="Nhập tên sản phẩm" required />
           </div>
           <div class="form-group">
-            <label for="price">Price (VND)</label>
-            <input id="price" v-model.number="form.price" type="number" placeholder="Enter price" min="0" step="1000" required />
+            <label for="price">Giá (VND)</label>
+            <input id="price" v-model.number="form.price" type="number" placeholder="Nhập giá" min="0" step="1000" required />
           </div>
           <div class="form-group">
-            <label for="description">Description</label>
-            <textarea id="description" v-model="form.description" placeholder="Enter description" rows="3" required></textarea>
+            <label for="description">Mô tả</label>
+            <textarea id="description" v-model="form.description" placeholder="Nhập mô tả" rows="3" required></textarea>
           </div>
           <div class="form-group">
-            <label for="category">Category</label>
+            <label for="category">Danh mục</label>
             <select id="category" v-model="form.category" required>
-              <option value="">Select category</option>
-              <option value="phone">Phone</option>
+              <option value="">Chọn danh mục</option>
+              <option value="phone">Điện thoại</option>
               <option value="laptop">Laptop</option>
               <option value="tablet">Tablet</option>
-              <option value="accessory">Accessory</option>
+              <option value="accessory">Phụ kiện</option>
             </select>
           </div>
           <div class="form-actions">
-            <button type="button" @click="closeModal" class="btn btn-secondary">Cancel</button>
-            <button type="submit" class="btn btn-primary" :disabled="!isFormValid">Add Product</button>
+            <button type="button" @click="closeModal" class="btn btn-secondary">Hủy</button>
+            <button type="submit" class="btn btn-primary" :disabled="!isFormValid">Thêm Sản Phẩm</button>
           </div>
         </form>
       </div>

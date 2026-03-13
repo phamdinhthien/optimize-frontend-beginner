@@ -3,12 +3,12 @@
     <nav class="navbar">
       <div class="nav-container">
         <div class="nav-left">
-          <a href="../../index.html" class="nav-back">← Back</a>
+          <a href="../../index.html" class="nav-back">← Quay lại</a>
           <span class="nav-title">Code Splitting</span>
         </div>
         <div class="nav-links">
-          <router-link to="/" class="nav-link">Home</router-link>
-          <router-link to="/product" class="nav-link">Products</router-link>
+          <router-link to="/" class="nav-link">Trang Chủ</router-link>
+          <router-link to="/product" class="nav-link">Sản Phẩm</router-link>
         </div>
         <span class="nav-badge">03 · JavaScript</span>
       </div>
@@ -23,7 +23,7 @@
           <template #fallback>
             <div class="loading">
               <div class="spinner"></div>
-              Loading chunk…
+              Đang tải chunk…
             </div>
           </template>
         </Suspense>

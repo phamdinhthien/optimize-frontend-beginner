@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,93 +9,93 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../index.html" class="back">← Back</a>
+  <a href="../index.html" class="back">← Quay lại</a>
   <span class="nav-title">Lazy Loading</span>
   <span class="nav-badge">06 · Network</span>
 </nav>
 
 <div class="container">
   <header>
-    <h1>Lazy Loading Images</h1>
-    <p class="subtitle">Compare two approaches to deferred image loading</p>
+    <h1>Lazy Loading Ảnh</h1>
+    <p class="subtitle">So sánh hai cách trì hoãn tải ảnh</p>
   </header>
 
   <div class="intro">
-    <h2>What is Lazy Loading?</h2>
-    <p>Lazy loading defers the loading of off-screen images until the user scrolls near them. This reduces initial page load time, saves bandwidth, and improves Core Web Vitals.</p>
+    <h2>Lazy Loading là gì?</h2>
+    <p>Lazy loading trì hoãn việc tải ảnh ngoài màn hình cho đến khi người dùng cuộn gần tới chúng. Điều này giảm thời gian tải trang ban đầu, tiết kiệm bandwidth và cải thiện Core Web Vitals.</p>
     <ul>
-      <li>Faster initial page load</li>
-      <li>Reduced bandwidth usage</li>
-      <li>Better LCP and TTI scores</li>
-      <li>Improved mobile experience</li>
+      <li>Tải trang ban đầu nhanh hơn</li>
+      <li>Tiết kiệm bandwidth</li>
+      <li>Điểm LCP và TTI tốt hơn</li>
+      <li>Trải nghiệm mobile tốt hơn</li>
     </ul>
   </div>
 
   <div class="demos">
-    <h2>Choose a Demo</h2>
+    <h2>Chọn Demo</h2>
     <div class="demo-cards">
       <div class="demo-card">
         <div class="demo-icon">🏷️</div>
         <h3>Native Lazy Loading</h3>
-        <p>Uses the built-in <code>loading="lazy"</code> HTML attribute — no JavaScript required.</p>
+        <p>Dùng thuộc tính HTML native <code>loading="lazy"</code> — không cần JavaScript.</p>
         <div class="features">
-          <h4>Pros</h4>
+          <h4>Ưu điểm</h4>
           <ul>
-            <li>Zero JavaScript</li>
-            <li>Browser-optimized</li>
-            <li>Works out of the box</li>
+            <li>Không cần JavaScript</li>
+            <li>Trình duyệt tối ưu sẵn</li>
+            <li>Dùng ngay không cần cấu hình</li>
           </ul>
-          <h4>Cons</h4>
+          <h4>Nhược điểm</h4>
           <ul>
-            <li>Limited control over behavior</li>
-            <li>No custom animations</li>
+            <li>Kiểm soát hành vi hạn chế</li>
+            <li>Không có animation tuỳ chỉnh</li>
           </ul>
         </div>
-        <a href="native-lazy/index.html" class="demo-btn">Open Native Demo →</a>
+        <a href="native-lazy/index.html" class="demo-btn">Mở Demo Native →</a>
       </div>
 
       <div class="demo-card">
         <div class="demo-icon">🔍</div>
         <h3>Intersection Observer</h3>
-        <p>Uses the JavaScript <code>IntersectionObserver</code> API for full control over loading behavior.</p>
+        <p>Dùng <code>IntersectionObserver</code> API của JavaScript để kiểm soát hoàn toàn hành vi tải.</p>
         <div class="features">
-          <h4>Pros</h4>
+          <h4>Ưu điểm</h4>
           <ul>
-            <li>Full control over loading</li>
-            <li>Custom animations & effects</li>
-            <li>Configurable thresholds</li>
+            <li>Kiểm soát hoàn toàn việc tải</li>
+            <li>Animation & hiệu ứng tuỳ chỉnh</li>
+            <li>Ngưỡng kích hoạt có thể cấu hình</li>
           </ul>
-          <h4>Cons</h4>
+          <h4>Nhược điểm</h4>
           <ul>
-            <li>Requires JavaScript</li>
-            <li>More implementation work</li>
+            <li>Yêu cầu JavaScript</li>
+            <li>Cần nhiều code hơn</li>
           </ul>
         </div>
-        <a href="intersection-observer/index.html" class="demo-btn">Open Observer Demo →</a>
+        <a href="intersection-observer/index.html" class="demo-btn">Mở Demo Observer →</a>
       </div>
     </div>
   </div>
 
   <div class="comparison">
-    <h2>Comparison</h2>
+    <h2>So Sánh</h2>
     <div class="comparison-table">
       <table>
         <thead>
-          <tr><th>Criterion</th><th>Native Lazy</th><th>Intersection Observer</th></tr>
+          <tr><th>Tiêu chí</th><th>Native Lazy</th><th>Intersection Observer</th></tr>
         </thead>
         <tbody>
-          <tr><td>Complexity</td><td><span style="color:var(--green)">Simple</span></td><td><span style="color:var(--yellow)">Moderate</span></td></tr>
-          <tr><td>Customization</td><td><span style="color:var(--red)">Very limited</span></td><td><span style="color:var(--green)">Fully custom</span></td></tr>
-          <tr><td>Performance</td><td><span style="color:var(--green)">Browser-optimized</span></td><td><span style="color:var(--yellow)">Impl-dependent</span></td></tr>
-          <tr><td>Load animations</td><td><span style="color:var(--red)">None</span></td><td><span style="color:var(--green)">Fully custom</span></td></tr>
-          <tr><td>Error handling</td><td><span style="color:var(--yellow)">Basic</span></td><td><span style="color:var(--green)">Advanced</span></td></tr>
+          <tr><td>Độ phức tạp</td><td><span style="color:var(--green)">Đơn giản</span></td><td><span style="color:var(--yellow)">Vừa phải</span></td></tr>
+          <tr><td>Tuỳ chỉnh</td><td><span style="color:var(--red)">Rất hạn chế</span></td><td><span style="color:var(--green)">Tuỳ chỉnh hoàn toàn</span></td></tr>
+          <tr><td>Hiệu năng</td><td><span style="color:var(--green)">Tối ưu bởi trình duyệt</span></td><td><span style="color:var(--yellow)">Phụ thuộc triển khai</span></td></tr>
+          <tr><td>Animation khi tải</td><td><span style="color:var(--red)">Không có</span></td><td><span style="color:var(--green)">Tuỳ chỉnh hoàn toàn</span></td></tr>
+          <tr><td>Xử lý lỗi</td><td><span style="color:var(--yellow)">Cơ bản</span></td><td><span style="color:var(--green)">Nâng cao</span></td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
   <footer>
-    <p>Tip: Use native lazy loading for simple projects. Use IntersectionObserver when you need fine-grained control over loading behavior and animations.</p>
+    <p>Mẹo: Dùng native lazy loading cho dự án đơn giản. Dùng IntersectionObserver khi cần kiểm soát chi tiết hành vi tải và animation.</p>
   </footer>
 </div>
 

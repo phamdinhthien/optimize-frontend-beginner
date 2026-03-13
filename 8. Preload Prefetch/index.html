@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,7 +14,7 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../index.html" class="back">← Back</a>
+  <a href="../index.html" class="back">← Quay lại</a>
   <span class="nav-title">Preload &amp; Prefetch</span>
   <span class="nav-badge">08 · Network</span>
 </nav>
@@ -22,62 +22,62 @@
 <div class="demo-container">
   <div class="demo-hero">
     <h1>Preload &amp; Prefetch</h1>
-    <p>Use resource hints to control when and how the browser fetches assets.</p>
+    <p>Dùng resource hint để kiểm soát thời điểm và cách trình duyệt fetch tài nguyên.</p>
   </div>
 
   <div class="tip">
     <span>⚠️</span>
-    <span>This demo requires the local resource server. Run <code>cd "8. Preload Prefetch/resource-server" && npm install && node server.js</code> then reload.</span>
+    <span>Demo này cần resource server local. Chạy <code>cd "8. Preload Prefetch/resource-server" && npm install && node server.js</code> rồi reload.</span>
   </div>
 
   <div class="two-col" style="margin-bottom:14px">
     <div class="section" style="margin-bottom:0;border-left:3px solid var(--accent)">
       <h2>Preload</h2>
-      <p style="margin-bottom:10px"><code>rel="preload"</code> — fetch this resource NOW, it's needed for the current page.</p>
+      <p style="margin-bottom:10px"><code>rel="preload"</code> — fetch tài nguyên ngay lập tức, cần thiết cho trang hiện tại.</p>
       <ul class="bullets">
-        <li>High priority fetch</li>
-        <li>Does not block parser</li>
-        <li>Best for critical assets: fonts, hero images, key scripts</li>
+        <li>Fetch độ ưu tiên cao</li>
+        <li>Không chặn parser</li>
+        <li>Tốt nhất cho asset quan trọng: font, hero image, script chính</li>
       </ul>
     </div>
     <div class="section" style="margin-bottom:0;border-left:3px solid var(--cyan)">
       <h2>Prefetch</h2>
-      <p style="margin-bottom:10px"><code>rel="prefetch"</code> — fetch this resource when idle, it may be needed later.</p>
+      <p style="margin-bottom:10px"><code>rel="prefetch"</code> — fetch khi nhàn rỗi, có thể cần cho trang sau.</p>
       <ul class="bullets">
-        <li>Low priority fetch</li>
-        <li>Cached for future navigations</li>
-        <li>Best for next-page resources</li>
+        <li>Fetch độ ưu tiên thấp</li>
+        <li>Cache cho điều hướng trong tương lai</li>
+        <li>Tốt nhất cho tài nguyên trang kế tiếp</li>
       </ul>
     </div>
   </div>
 
   <div class="section">
-    <h2>How to Test</h2>
+    <h2>Cách Kiểm Tra</h2>
     <ol class="steps">
-      <li>Start the resource server (<code>node server.js</code>)</li>
-      <li>Open DevTools → <strong>Network tab</strong>, clear the log</li>
-      <li>Reload this page</li>
-      <li>Observe: Image 1 loads with <strong>High</strong> priority (preload)</li>
-      <li>Image 2 loads with <strong>Low</strong> priority (prefetch)</li>
-      <li>Click "Toggle Images" to use the prefetched image instantly</li>
+      <li>Khởi động resource server (<code>node server.js</code>)</li>
+      <li>Mở DevTools → <strong>tab Network</strong>, xoá log</li>
+      <li>Reload trang này</li>
+      <li>Quan sát: Image 1 tải với độ ưu tiên <strong>Cao</strong> (preload)</li>
+      <li>Image 2 tải với độ ưu tiên <strong>Thấp</strong> (prefetch)</li>
+      <li>Click "Đổi Ảnh" để dùng ảnh đã prefetch ngay lập tức</li>
     </ol>
   </div>
 
   <div class="section">
-    <h2>Image Demo</h2>
+    <h2>Demo Ảnh</h2>
     <div id="section1"></div>
     <div id="section2" style="display:none"></div>
     <div class="btn-group" style="margin-top:14px">
-      <button class="btn btn-primary" onclick="toggleImages()">Toggle Images</button>
+      <button class="btn btn-primary" onclick="toggleImages()">Đổi Ảnh</button>
     </div>
   </div>
 
   <div class="section">
-    <h2>Other Resource Hints</h2>
+    <h2>Resource Hint Khác</h2>
     <ul class="bullets">
-      <li><code>dns-prefetch</code> — resolve DNS for external domains early</li>
-      <li><code>preconnect</code> — open TCP connection + TLS handshake in advance</li>
-      <li><code>modulepreload</code> — preload ES module scripts and their dependencies</li>
+      <li><code>dns-prefetch</code> — resolve DNS cho domain ngoài trước</li>
+      <li><code>preconnect</code> — mở kết nối TCP + TLS handshake trước</li>
+      <li><code>modulepreload</code> — preload ES module script và các dependency</li>
     </ul>
   </div>
 </div>

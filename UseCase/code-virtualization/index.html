@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -247,32 +247,32 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../../index.html" class="back">&larr; Back</a>
+  <a href="../../index.html" class="back">&larr; Quay lại</a>
   <span class="nav-title">Code Virtualization</span>
   <span class="nav-badge">Use Case &middot; Sentry / Codecov</span>
 </nav>
 
 <div class="demo-container">
   <div class="demo-hero">
-    <h1>Better Code Rendering Through Virtualization</h1>
-    <p>How Codecov renders 50,000+ line files without crashing — recreating every solution from Sentry's engineering blog.</p>
-    <a href="https://sentry.engineering/blog/better-code-rendering-through-virtualization" target="_blank" class="ref-link">Read the original blog post &rarr;</a>
+    <h1>Render Code Tốt Hơn Qua Virtualization</h1>
+    <p>Cách Codecov render file có 50.000+ dòng mà không crash — tái hiện toàn bộ giải pháp từ blog kỹ thuật của Sentry.</p>
+    <a href="https://sentry.engineering/blog/better-code-rendering-through-virtualization" target="_blank" class="ref-link">Đọc bài blog gốc &rarr;</a>
   </div>
 
   <!-- ============================================================ -->
   <!-- THE PROBLEM -->
   <!-- ============================================================ -->
   <div class="section">
-    <h2>The Problem</h2>
-    <p>Codecov's code renderer <strong>crashed on large files</strong>. TypeScript's <code>checker.ts</code> has 52,283 lines. Rendering takes ~0.9ms per line. At 52K lines, that's <strong>46.9 seconds</strong> of rendering — the browser tab dies.</p>
+    <h2>Vấn Đề</h2>
+    <p>Renderer code của Codecov <strong>bị crash với file lớn</strong>. File <code>checker.ts</code> của TypeScript có 52.283 dòng. Render tốn ~0.9ms mỗi dòng. Với 52K dòng, đó là <strong>46.9 giây</strong> render — tab trình duyệt chết.</p>
     <div class="flow">
-      <div class="flow-step bad"><strong>52,283 Lines</strong>checker.ts</div>
+      <div class="flow-step bad"><strong>52.283 Dòng</strong>checker.ts</div>
       <span class="flow-arrow">&times;</span>
-      <div class="flow-step bad"><strong>0.9ms / line</strong>Render cost</div>
+      <div class="flow-step bad"><strong>0.9ms / dòng</strong>Chi phí render</div>
       <span class="flow-arrow">=</span>
-      <div class="flow-step bad"><strong>46.9 seconds</strong>Page frozen</div>
+      <div class="flow-step bad"><strong>46.9 giây</strong>Trang bị đóng băng</div>
     </div>
-    <p>Tokenization is fast (~90ms). The bottleneck is <strong>creating 52K DOM elements at once</strong> — each line has a line number, syntax-highlighted content, and coverage data.</p>
+    <p>Tokenization nhanh (~90ms). Nút cổ chai là <strong>tạo 52K DOM element cùng lúc</strong> — mỗi dòng có số dòng, nội dung syntax-highlighted và dữ liệu coverage.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -281,17 +281,17 @@
   <div class="section">
     <div class="section-title-row">
       <span class="section-num">1</span>
-      <h2>Virtual List &mdash; Only Render Visible Lines</h2>
+      <h2>Virtual List &mdash; Chỉ Render Dòng Hiển Thị</h2>
     </div>
 
-    <p><strong>The core solution:</strong> Only render lines visible in the viewport. A spacer div has the full virtual height (so the scrollbar works), but actual DOM elements only exist for visible lines + an overscan buffer. Codecov used <code>@tanstack/react-virtual</code> — here we recreate the same logic in pure JS.</p>
+    <p><strong>Giải pháp cốt lõi:</strong> Chỉ render các dòng hiển thị trong viewport. Một spacer div có toàn bộ chiều cao ảo (để scrollbar hoạt động), nhưng DOM element thực sự chỉ tồn tại cho các dòng hiển thị + buffer overscan. Codecov dùng <code>@tanstack/react-virtual</code> — ở đây chúng ta tái hiện cùng logic trong JS thuần.</p>
 
     <div class="code-block"><span class="cm">// Configuration — same params as @tanstack/react-virtual</span>
 <span class="kw">const</span> LINE_HEIGHT = <span class="num">20</span>;
 <span class="kw">const</span> OVERSCAN = <span class="num">45</span>;
 <span class="kw">const</span> totalLines = tokens.length;</div>
 
-    <p style="margin-top:10px">The rendering structure uses a <strong>spacer div</strong> with the full virtual height, and each visible line is <strong>absolutely positioned</strong> using <code>translateY</code>:</p>
+    <p style="margin-top:10px">Cấu trúc render dùng một <strong>spacer div</strong> với toàn bộ chiều cao ảo, và mỗi dòng hiển thị được <strong>absolute position</strong> bằng <code>translateY</code>:</p>
 
     <div class="code-block"><span class="cm">// Container has full virtual height — scrollbar works correctly</span>
 <span class="kw">const</span> spacer = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
@@ -332,18 +332,18 @@ viewport.<span class="fn">appendChild</span>(spacer);
 viewport.<span class="fn">addEventListener</span>(<span class="str">'scroll'</span>, render, { passive: <span class="kw">true</span> });
 <span class="fn">render</span>(); <span class="cm">// initial render</span></div>
 
-    <p style="margin-top:10px"><strong>Try it:</strong> Compare rendering 10,000 lines all at once vs virtualized.</p>
+    <p style="margin-top:10px"><strong>Thử nghiệm:</strong> So sánh render 10.000 dòng tất cả cùng lúc vs ảo hóa.</p>
 
     <div class="btn-group" style="margin:12px 0">
-      <button class="btn btn-red" id="btn-render-all">Render All (10,000 lines)</button>
-      <button class="btn btn-green" id="btn-virtual">Virtualized (10,000 lines)</button>
+      <button class="btn btn-red" id="btn-render-all">Render Tất Cả (10.000 dòng)</button>
+      <button class="btn btn-green" id="btn-virtual">Ảo Hóa (10.000 dòng)</button>
     </div>
 
     <div class="metric-row">
-      <div class="metric"><div class="metric-label">Total Lines</div><div class="metric-value" id="m-total">—</div></div>
-      <div class="metric"><div class="metric-label">DOM Nodes</div><div class="metric-value" id="m-dom">—</div></div>
-      <div class="metric"><div class="metric-label">Render Time</div><div class="metric-value" id="m-time">—</div></div>
-      <div class="metric"><div class="metric-label">Visible Lines</div><div class="metric-value" id="m-visible">—</div></div>
+      <div class="metric"><div class="metric-label">Tổng Dòng</div><div class="metric-value" id="m-total">—</div></div>
+      <div class="metric"><div class="metric-label">DOM Node</div><div class="metric-value" id="m-dom">—</div></div>
+      <div class="metric"><div class="metric-label">Thời Gian Render</div><div class="metric-value" id="m-time">—</div></div>
+      <div class="metric"><div class="metric-label">Dòng Hiển Thị</div><div class="metric-value" id="m-visible">—</div></div>
     </div>
 
     <div class="virt-renderer">
@@ -358,10 +358,10 @@ viewport.<span class="fn">addEventListener</span>(<span class="str">'scroll'</sp
   <div class="section">
     <div class="section-title-row">
       <span class="section-num">2</span>
-      <h2>Overscan = 45 &mdash; Prevent Blank Flashes</h2>
+      <h2>Overscan = 45 &mdash; Ngăn Flash Trống</h2>
     </div>
 
-    <p>Naive virtualization shows blank gaps during fast scrolling. The fix: render <strong>45 extra lines</strong> above and below the viewport. The user never sees blank space because the buffer is ready before they scroll there.</p>
+    <p>Virtualization đơn giản cho thấy khoảng trống khi cuộn nhanh. Giải pháp: render thêm <strong>45 dòng</strong> phía trên và dưới viewport. Người dùng không bao giờ thấy khoảng trống vì buffer đã sẵn sàng trước khi họ cuộn đến đó.</p>
 
     <div class="code-block"><span class="kw">const</span> overscan = <span class="num">45</span>;  <span class="cm">// 45 extra rows above + 45 below viewport</span>
 
@@ -370,7 +370,7 @@ viewport.<span class="fn">addEventListener</span>(<span class="str">'scroll'</sp
 <span class="kw">const</span> rStart = Math.<span class="fn">max</span>(<span class="num">0</span>, vStart - overscan);
 <span class="kw">const</span> rEnd   = Math.<span class="fn">min</span>(totalLines - <span class="num">1</span>, vEnd + overscan);</div>
 
-    <p style="margin-top:10px">Adjust overscan and scroll the viewer above to feel the difference:</p>
+    <p style="margin-top:10px">Điều chỉnh overscan và cuộn viewer phía trên để cảm nhận sự khác biệt:</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center">
       <label style="font-size:13px;color:var(--text-2)">Overscan:</label>
       <button class="btn btn-secondary overscan-btn" data-val="0">0</button>
@@ -380,8 +380,8 @@ viewport.<span class="fn">addEventListener</span>(<span class="str">'scroll'</sp
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-      <div class="metric-inline">DOM nodes: <span class="val" id="m-overscan-dom">—</span></div>
-      <div class="metric-inline">Visible: <span class="val good" id="m-overscan-vis">—</span></div>
+      <div class="metric-inline">DOM node: <span class="val" id="m-overscan-dom">—</span></div>
+      <div class="metric-inline">Hiển thị: <span class="val good" id="m-overscan-vis">—</span></div>
       <div class="metric-inline">Overscan buffer: <span class="val" style="color:var(--yellow)" id="m-overscan-buf">—</span></div>
     </div>
   </div>
@@ -392,26 +392,26 @@ viewport.<span class="fn">addEventListener</span>(<span class="str">'scroll'</sp
   <div class="section">
     <div class="section-title-row">
       <span class="section-num">3</span>
-      <h2>Z-Index Layering &mdash; Textarea + Line Numbers + Code</h2>
+      <h2>Z-Index Layering &mdash; Textarea + Số Dòng + Code</h2>
     </div>
 
-    <p>Virtualization breaks native browser search (Ctrl+F) because non-visible DOM content doesn't exist. Codecov's solution: overlay a <strong>transparent textarea</strong> containing the full file content. The browser searches the textarea text, and the user sees syntax-highlighted code behind it.</p>
+    <p>Virtualization làm hỏng tính năng tìm kiếm native của trình duyệt (Ctrl+F) vì nội dung DOM không hiển thị không tồn tại. Giải pháp của Codecov: overlay một <strong>textarea trong suốt</strong> chứa toàn bộ nội dung file. Trình duyệt tìm kiếm trong text của textarea, và người dùng thấy code syntax-highlighted phía sau.</p>
 
     <div class="zindex-diagram">
       <div class="zindex-layer z-front">
         <span class="z-val">z-index: 3</span>
-        <strong>Line Numbers</strong>
-        <p>Virtually rendered, clickable for hash navigation</p>
+        <strong>Số Dòng</strong>
+        <p>Render ảo, click để điều hướng hash</p>
       </div>
       <div class="zindex-layer z-mid">
         <span class="z-val">z-index: 2</span>
         <strong>Textarea</strong>
-        <p>Full content, <code>color: transparent</code>, enables Ctrl+F search</p>
+        <p>Toàn bộ nội dung, <code>color: transparent</code>, bật tìm kiếm Ctrl+F</p>
       </div>
       <div class="zindex-layer z-back">
         <span class="z-val">z-index: 1</span>
-        <strong>Code Display</strong>
-        <p>Virtually rendered with syntax highlighting</p>
+        <strong>Hiển Thị Code</strong>
+        <p>Render ảo với syntax highlighting</p>
       </div>
     </div>
 
@@ -452,7 +452,7 @@ codeOverlay.className = <span class="str">'virt-code-overlay'</span>; <span clas
   }
 }</div>
 
-    <p style="margin-top:10px"><strong>Try it:</strong> Press <strong>Ctrl+F</strong> and search for text in the full demo below — the browser's native search works even though most lines aren't in the DOM, because the textarea contains all text.</p>
+    <p style="margin-top:10px"><strong>Thử nghiệm:</strong> Nhấn <strong>Ctrl+F</strong> và tìm text trong demo đầy đủ bên dưới — tính năng tìm kiếm native của trình duyệt hoạt động dù hầu hết dòng không có trong DOM, vì textarea chứa toàn bộ text.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -461,10 +461,10 @@ codeOverlay.className = <span class="str">'virt-code-overlay'</span>; <span clas
   <div class="section">
     <div class="section-title-row">
       <span class="section-num">4</span>
-      <h2>Horizontal Scroll Synchronization</h2>
+      <h2>Đồng Bộ Cuộn Ngang</h2>
     </div>
 
-    <p>Since users interact with the transparent textarea (z-index 2), horizontal scrolling happens on the textarea. The code display (z-index 1) must follow. Sync <code>scrollLeft</code> from textarea to code overlay:</p>
+    <p>Vì người dùng tương tác với textarea trong suốt (z-index 2), cuộn ngang xảy ra trên textarea. Phần hiển thị code (z-index 1) phải theo. Đồng bộ <code>scrollLeft</code> từ textarea đến code overlay:</p>
 
     <div class="code-block"><span class="cm">// Sync horizontal scroll: textarea → code display overlay</span>
 textarea.<span class="fn">addEventListener</span>(<span class="str">'scroll'</span>, () =&gt; {
@@ -481,7 +481,7 @@ textarea.<span class="fn">addEventListener</span>(<span class="str">'scroll'</sp
   }
 }</div>
 
-    <p style="margin-top:10px">They also needed <strong>width synchronization</strong> — all code lines must share the same width (measured from the textarea's <code>scrollWidth</code>) to prevent horizontal scroll inconsistencies.</p>
+    <p style="margin-top:10px">Họ cũng cần <strong>đồng bộ chiều rộng</strong> — tất cả dòng code phải có cùng chiều rộng (đo từ <code>scrollWidth</code> của textarea) để tránh không nhất quán khi cuộn ngang.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -490,10 +490,10 @@ textarea.<span class="fn">addEventListener</span>(<span class="str">'scroll'</sp
   <div class="section">
     <div class="section-title-row">
       <span class="section-num">5</span>
-      <h2>Pointer Events Optimization</h2>
+      <h2>Tối Ưu Pointer Events</h2>
     </div>
 
-    <p>During scrolling, the browser checks what's under the cursor for hover states — causing <strong>forced reflows</strong> on every frame. The fix: set <code>pointerEvents: 'none'</code> during scroll, reset to <code>'auto'</code> after 50ms idle.</p>
+    <p>Khi cuộn, trình duyệt kiểm tra những gì dưới con trỏ để xử lý hover — gây ra <strong>forced reflow</strong> mỗi frame. Giải pháp: đặt <code>pointerEvents: 'none'</code> khi cuộn, reset về <code>'auto'</code> sau 50ms nhàn rỗi.</p>
 
     <div class="code-block"><span class="cm">// CSS: .scrolling .virt-code-line { pointer-events: none; }</span>
 
@@ -504,7 +504,7 @@ state.scrollTimer = <span class="fn">setTimeout</span>(() =&gt; {
   viewport.classList.<span class="fn">remove</span>(<span class="str">'scrolling'</span>);   <span class="cm">// re-enable after 50ms idle</span>
 }, <span class="num">50</span>);</div>
 
-    <p style="margin-top:10px">Scroll the demo below — watch the log for pointer-events toggling:</p>
+    <p style="margin-top:10px">Cuộn demo bên dưới — quan sát log để thấy pointer-events bật/tắt:</p>
     <div class="log-panel" id="log-pointer" style="max-height:100px"></div>
   </div>
 
@@ -514,10 +514,10 @@ state.scrollTimer = <span class="fn">setTimeout</span>(() =&gt; {
   <div class="section">
     <div class="section-title-row">
       <span class="section-num">6</span>
-      <h2>Scroll to Line via URL Hash</h2>
+      <h2>Cuộn Đến Dòng qua URL Hash</h2>
     </div>
 
-    <p>Codecov stores the target line in the URL hash (e.g. <code>#L500</code>) and scrolls to that line on page load. A flag prevents running it more than once:</p>
+    <p>Codecov lưu dòng đích trong URL hash (ví dụ <code>#L500</code>) và cuộn đến dòng đó khi tải trang. Một flag ngăn chạy nhiều hơn một lần:</p>
 
     <div class="code-block"><span class="cm">// Select line — updates URL hash and highlights</span>
 <span class="kw">function</span> <span class="fn">selectLine</span>(idx) {
@@ -546,7 +546,7 @@ state.scrollTimer = <span class="fn">setTimeout</span>(() =&gt; {
 }
 <span class="fn">readHashOnInit</span>();</div>
 
-    <p style="margin-top:10px"><strong>Try it:</strong> Click a line number in the demo, or use the jump buttons. The URL hash updates and can be shared.</p>
+    <p style="margin-top:10px"><strong>Thử nghiệm:</strong> Click vào số dòng trong demo, hoặc dùng nút jump. URL hash cập nhật và có thể chia sẻ.</p>
 
     <div class="btn-group" style="margin:10px 0">
       <button class="btn btn-secondary jump-btn" data-line="1">Line 1</button>
@@ -562,20 +562,20 @@ state.scrollTimer = <span class="fn">setTimeout</span>(() =&gt; {
   <div class="section">
     <div class="section-title-row">
       <span class="section-num" style="background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.3);color:var(--green);">&#10003;</span>
-      <h2>Full Demo &mdash; All Solutions Combined</h2>
+      <h2>Demo Đầy Đủ &mdash; Tất Cả Giải Pháp Kết Hợp</h2>
     </div>
 
-    <p>50,000 lines with all 6 techniques: virtual list, overscan 45, z-index layering with textarea for Ctrl+F, horizontal scroll sync, pointer-events optimization, and URL hash scroll-to-line.</p>
+    <p>50.000 dòng với đủ 6 kỹ thuật: virtual list, overscan 45, z-index layering với textarea cho Ctrl+F, đồng bộ cuộn ngang, tối ưu pointer-events và URL hash cuộn-đến-dòng.</p>
 
     <div class="btn-group" style="margin:10px 0">
-      <button class="btn btn-green" id="btn-50k">Render 50,000 Lines</button>
+      <button class="btn btn-green" id="btn-50k">Render 50.000 Dòng</button>
     </div>
 
     <div class="metric-row">
-      <div class="metric"><div class="metric-label">Total Lines</div><div class="metric-value" id="m2-total">—</div></div>
-      <div class="metric"><div class="metric-label">DOM Nodes</div><div class="metric-value good" id="m2-dom">—</div></div>
-      <div class="metric"><div class="metric-label">Init Time</div><div class="metric-value good" id="m2-time">—</div></div>
-      <div class="metric"><div class="metric-label">Selected Line</div><div class="metric-value" id="m2-selected">—</div></div>
+      <div class="metric"><div class="metric-label">Tổng Dòng</div><div class="metric-value" id="m2-total">—</div></div>
+      <div class="metric"><div class="metric-label">DOM Node</div><div class="metric-value good" id="m2-dom">—</div></div>
+      <div class="metric"><div class="metric-label">Thời Gian Khởi Tạo</div><div class="metric-value good" id="m2-time">—</div></div>
+      <div class="metric"><div class="metric-label">Dòng Đã Chọn</div><div class="metric-value" id="m2-selected">—</div></div>
     </div>
 
     <!-- The Codecov-style renderer -->
@@ -597,16 +597,16 @@ state.scrollTimer = <span class="fn">setTimeout</span>(() =&gt; {
   <div class="section">
     <div class="section-title-row">
       <span class="section-num" style="background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.3);color:var(--green);">&#10003;</span>
-      <h2>Key Takeaways</h2>
+      <h2>Điểm Cốt Lõi</h2>
     </div>
     <ul class="bullets">
-      <li><strong>Virtualize the list</strong> — Use absolute positioning + <code>translateY</code>. DOM stays at ~110 nodes regardless of file size.</li>
-      <li><strong>Overscan = 45</strong> — Extra rows above/below the viewport prevent blank flashes during fast scrolling.</li>
-      <li><strong>Transparent textarea overlay</strong> — Preserves native browser Ctrl+F search. <code>z-index: 2</code>, <code>color: transparent</code>, <code>white-space: pre</code>.</li>
-      <li><strong>Z-index layering</strong> — Line numbers (z:3) above textarea (z:2) above code display (z:1). Each layer serves a specific interaction purpose.</li>
-      <li><strong>Sync horizontal scroll</strong> — Listen to textarea's scroll event, copy <code>scrollLeft</code> to code overlay. Use <code>{ passive: true }</code>.</li>
-      <li><strong>Disable pointer-events during scroll</strong> — Prevents forced reflows. Re-enable after 50ms idle.</li>
-      <li><strong>URL hash for line navigation</strong> — Set <code>scrollTop = line * LINE_HEIGHT</code> on load, with a flag to run only once.</li>
+      <li><strong>Ảo hóa list</strong> — Dùng absolute positioning + <code>translateY</code>. DOM giữ ~110 node bất kể kích thước file.</li>
+      <li><strong>Overscan = 45</strong> — Các dòng thêm phía trên/dưới viewport ngăn flash trống khi cuộn nhanh.</li>
+      <li><strong>Textarea overlay trong suốt</strong> — Giữ nguyên tính năng tìm kiếm Ctrl+F native. <code>z-index: 2</code>, <code>color: transparent</code>, <code>white-space: pre</code>.</li>
+      <li><strong>Z-index layering</strong> — Số dòng (z:3) trên textarea (z:2) trên hiển thị code (z:1). Mỗi layer phục vụ mục đích tương tác cụ thể.</li>
+      <li><strong>Đồng bộ cuộn ngang</strong> — Lắng nghe sự kiện scroll của textarea, copy <code>scrollLeft</code> sang code overlay. Dùng <code>{ passive: true }</code>.</li>
+      <li><strong>Tắt pointer-events khi cuộn</strong> — Ngăn forced reflow. Bật lại sau 50ms nhàn rỗi.</li>
+      <li><strong>URL hash để điều hướng dòng</strong> — Đặt <code>scrollTop = line * LINE_HEIGHT</code> khi tải, với flag chỉ chạy một lần.</li>
     </ul>
   </div>
 </div>
@@ -894,7 +894,7 @@ function createCodecovRenderer(viewport, totalLines, overscan) {
     clearTimeout(state.scrollTimer);
     state.scrollTimer = setTimeout(() => {
       viewport.classList.remove('scrolling');
-      addLog('log-pointer', `[idle 50ms] pointer-events: auto`, 'highlight');
+      addLog('log-pointer', `[nhàn rỗi 50ms] pointer-events: auto`, 'highlight');
     }, 50);
 
     syncWidth();
@@ -921,7 +921,7 @@ function createCodecovRenderer(viewport, totalLines, overscan) {
       el.classList.toggle('highlighted', i === idx);
     }
 
-    addLog('log-full', `Selected line ${idx + 1} — URL hash updated to #L${idx + 1}`, 'info');
+    addLog('log-full', `Đã chọn dòng ${idx + 1} — URL hash cập nhật thành #L${idx + 1}`, 'info');
   }
 
   // --- Scroll to line (blog's scrollToIndex) ---
@@ -945,7 +945,7 @@ function createCodecovRenderer(viewport, totalLines, overscan) {
   // --- Scroll event ---
   viewport.addEventListener('scroll', () => {
     render();
-    addLog('log-pointer', `[scroll] pointer-events: none`, 'warn');
+    addLog('log-pointer', `[cuộn] pointer-events: none`, 'warn');
   }, { passive: true });
 
   // Initial render
@@ -968,7 +968,7 @@ document.getElementById('btn-render-all').addEventListener('click', () => {
   vp.innerHTML = '';
   vp.style.height = '400px';
   vp.style.overflowY = 'auto';
-  addLog('log1', `Rendering ALL ${DEMO1_LINES.toLocaleString()} lines...`, 'warn');
+  addLog('log1', `Đang render TẤT CẢ ${DEMO1_LINES.toLocaleString()} dòng...`, 'warn');
 
   const start = performance.now();
   const frag = document.createDocumentFragment();
@@ -987,7 +987,7 @@ document.getElementById('btn-render-all').addEventListener('click', () => {
   document.getElementById('m-time').textContent = elapsed.toFixed(0) + 'ms';
   document.getElementById('m-time').className = 'metric-value bad';
   document.getElementById('m-visible').textContent = 'ALL';
-  addLog('log1', `Done in ${elapsed.toFixed(0)}ms — ${DEMO1_LINES.toLocaleString()} DOM nodes. Page likely froze.`, 'warn');
+  addLog('log1', `Xong trong ${elapsed.toFixed(0)}ms — ${DEMO1_LINES.toLocaleString()} DOM node. Trang có thể đã đóng băng.`, 'warn');
 });
 
 document.getElementById('btn-virtual').addEventListener('click', () => {
@@ -995,7 +995,7 @@ document.getElementById('btn-virtual').addEventListener('click', () => {
   vp.innerHTML = '';
   vp.style.height = '400px';
   vp.style.overflowY = 'auto';
-  addLog('log1', `Rendering ${DEMO1_LINES.toLocaleString()} lines VIRTUALIZED (overscan: ${demo1Overscan})...`, 'highlight');
+  addLog('log1', `Đang render ${DEMO1_LINES.toLocaleString()} dòng ẢO HÓA (overscan: ${demo1Overscan})...`, 'highlight');
 
   const start = performance.now();
   if (demo1List) demo1List.destroy();
@@ -1009,14 +1009,14 @@ document.getElementById('btn-virtual').addEventListener('click', () => {
       document.getElementById('m-overscan-buf').textContent = info.overscanCount;
     },
     onScroll() { addLog('log-pointer', `[scroll] pointer-events: none`, 'warn'); },
-    onPointerRestore() { addLog('log-pointer', `[idle 50ms] pointer-events: auto`, 'highlight'); },
+    onPointerRestore() { addLog('log-pointer', `[nhàn rỗi 50ms] pointer-events: auto`, 'highlight'); },
   });
   const elapsed = performance.now() - start;
 
   document.getElementById('m-total').textContent = DEMO1_LINES.toLocaleString();
   document.getElementById('m-time').textContent = elapsed.toFixed(1) + 'ms';
   document.getElementById('m-time').className = 'metric-value good';
-  addLog('log1', `Done in ${elapsed.toFixed(1)}ms! Only ~${demo1List.getPool().size} DOM nodes.`, 'highlight');
+  addLog('log1', `Xong trong ${elapsed.toFixed(1)}ms! Chỉ ~${demo1List.getPool().size} DOM node.`, 'highlight');
 });
 
 // Overscan buttons
@@ -1038,7 +1038,7 @@ document.getElementById('btn-50k').addEventListener('click', () => {
   const TOTAL = 50000;
   const vp = document.getElementById('viewport-full');
 
-  addLog('log-full', `Building ${TOTAL.toLocaleString()} lines with all optimizations...`, 'info');
+  addLog('log-full', `Đang xây dựng ${TOTAL.toLocaleString()} dòng với tất cả tối ưu...`, 'info');
   const start = performance.now();
 
   fullRenderer = createCodecovRenderer(vp, TOTAL, 45);
@@ -1048,8 +1048,8 @@ document.getElementById('btn-50k').addEventListener('click', () => {
   document.getElementById('m2-time').textContent = elapsed.toFixed(0) + 'ms';
   document.getElementById('m2-dom').textContent = fullRenderer.getDOM();
 
-  addLog('log-full', `Ready in ${elapsed.toFixed(0)}ms. DOM: ${fullRenderer.getDOM()} nodes. Try Ctrl+F to search!`, 'highlight');
-  addLog('log-full', `Click line numbers to select. Scroll to see virtual updates.`, 'info');
+  addLog('log-full', `Sẵn sàng trong ${elapsed.toFixed(0)}ms. DOM: ${fullRenderer.getDOM()} node. Thử Ctrl+F để tìm kiếm!`, 'highlight');
+  addLog('log-full', `Click vào số dòng để chọn. Cuộn để xem cập nhật ảo.`, 'info');
 
   // Enable jump buttons
   document.querySelectorAll('.jump-btn').forEach(btn => {

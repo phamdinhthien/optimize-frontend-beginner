@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,7 +14,7 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../index.html" class="back">← Back</a>
+  <a href="../index.html" class="back">← Quay lại</a>
   <span class="nav-title">Critical CSS</span>
   <span class="nav-badge">09 · Rendering</span>
 </nav>
@@ -22,27 +22,27 @@
 <div class="demo-container">
   <div class="demo-hero">
     <h1>Critical CSS</h1>
-    <p>Inline above-the-fold CSS to unblock rendering and lazy-load the rest.</p>
+    <p>Inline CSS above-the-fold để mở khóa rendering và lazy-load phần còn lại.</p>
   </div>
 
   <div class="card" style="border-left:3px solid var(--accent);margin-bottom:14px">
-    <h2>What is Critical CSS?</h2>
-    <p>Critical CSS contains only the styles needed to render above-the-fold content. By loading it immediately (inline or as a blocking stylesheet) and deferring non-critical styles, you improve First Contentful Paint (FCP).</p>
+    <h2>Critical CSS là gì?</h2>
+    <p>Critical CSS chứa chỉ những style cần thiết để render nội dung above-the-fold. Bằng cách tải ngay lập tức (inline hoặc dưới dạng blocking stylesheet) và trì hoãn style không quan trọng, bạn cải thiện First Contentful Paint (FCP).</p>
   </div>
 
   <div class="card" style="margin-bottom:14px">
-    <h2>What is Non-Critical CSS?</h2>
-    <p>Non-critical CSS covers styles for below-the-fold content, print layouts, and other deferred styling. Loading it with <code>media="print"</code> or JavaScript prevents it from blocking the initial render.</p>
+    <h2>Non-Critical CSS là gì?</h2>
+    <p>Non-critical CSS bao gồm style cho nội dung below-the-fold, layout in ấn và các style trì hoãn khác. Tải với <code>media="print"</code> hoặc JavaScript ngăn nó chặn render ban đầu.</p>
   </div>
 
   <div class="print-only">
-    <h3>Print Version Information</h3>
-    <p>Document generated on <span class="print-date"></span></p>
+    <h3>Thông Tin Phiên Bản In</h3>
+    <p>Tài liệu được tạo vào <span class="print-date"></span></p>
   </div>
 </div>
 
 <footer>
-  <p>Open DevTools → Network tab to observe how critical.css blocks rendering while non-critical.css loads asynchronously.</p>
+  <p>Mở DevTools → tab Network để quan sát cách critical.css chặn rendering trong khi non-critical.css tải bất đồng bộ.</p>
 </footer>
 
 <script>

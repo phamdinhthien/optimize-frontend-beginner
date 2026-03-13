@@ -1,37 +1,37 @@
 <template>
   <div class="home">
     <div class="hero">
-      <div class="hero-badge">Route lazy-loaded via <code>() => import()</code></div>
+      <div class="hero-badge">Route lazy-load qua <code>() => import()</code></div>
       <h1>Code Splitting</h1>
-      <p>Split your bundle into smaller chunks loaded on demand. Open DevTools → Network to watch chunks load as you navigate.</p>
+      <p>Chia bundle thành các chunk nhỏ hơn và tải theo yêu cầu. Mở DevTools → Network để xem chunk tải khi bạn điều hướng.</p>
     </div>
 
-    <div class="section-label">Features</div>
+    <div class="section-label">Tính Năng</div>
     <div class="feature-grid">
       <div class="feature-card">
         <div class="feature-icon">⚡</div>
         <h3>Router Splitting</h3>
-        <p>Each route is a separate chunk, loaded only when the user navigates to it.</p>
+        <p>Mỗi route là một chunk riêng biệt, chỉ tải khi người dùng điều hướng đến.</p>
         <div class="feature-tag">Vue Router + dynamic import</div>
       </div>
       <div class="feature-card">
         <div class="feature-icon">📦</div>
         <h3>Async Components</h3>
-        <p>Heavy components like modals are split into their own chunk and loaded on demand.</p>
+        <p>Các component nặng như modal được tách thành chunk riêng và tải theo yêu cầu.</p>
         <div class="feature-tag">defineAsyncComponent</div>
       </div>
       <div class="feature-card">
         <div class="feature-icon">🚀</div>
-        <h3>Smaller Initial Bundle</h3>
-        <p>Users download only what they need right now — everything else loads lazily.</p>
-        <div class="feature-tag">Faster FCP &amp; TTI</div>
+        <h3>Bundle Khởi Đầu Nhỏ Hơn</h3>
+        <p>Người dùng chỉ tải những gì cần ngay lúc đó — phần còn lại tải lazy.</p>
+        <div class="feature-tag">FCP &amp; TTI nhanh hơn</div>
       </div>
     </div>
 
     <div class="tip-box">
       <span class="tip-icon">💡</span>
       <div>
-        <strong>How to test:</strong> Open DevTools → Network tab → navigate to the Products page. Watch the <code>Product-*.js</code> chunk load on first visit, then load instantly on return.
+        <strong>Cách kiểm tra:</strong> Mở DevTools → tab Network → điều hướng đến trang Sản Phẩm. Xem chunk <code>Product-*.js</code> tải lần đầu, rồi tải tức thì khi quay lại.
       </div>
     </div>
   </div>

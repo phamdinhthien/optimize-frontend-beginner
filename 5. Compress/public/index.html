@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,13 +9,13 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../../index.html" class="back">← Back</a>
+  <a href="../../index.html" class="back">← Quay lại</a>
   <span class="nav-title">Compression</span>
   <span class="nav-badge">05 · Network</span>
   <ul class="nav-anchors">
-    <li><a href="#overview">Overview</a></li>
-    <li><a href="#comparison">Compare</a></li>
-    <li><a href="#implementation">Setup</a></li>
+    <li><a href="#overview">Tổng Quan</a></li>
+    <li><a href="#comparison">So Sánh</a></li>
+    <li><a href="#implementation">Cấu Hình</a></li>
   </ul>
 </nav>
 
@@ -23,27 +23,27 @@
   <section id="overview" class="section">
     <div class="container">
       <div class="section-hero">
-        <div class="section-label">Network Optimization</div>
-        <h1>Gzip &amp; Brotli Compression</h1>
-        <p>Compress text assets on the server to dramatically reduce transfer size — without changing any client-side code.</p>
+        <div class="section-label">Tối Ưu Network</div>
+        <h1>Compression Gzip &amp; Brotli</h1>
+        <p>Nén asset văn bản trên server để giảm đáng kể kích thước truyền tải — không cần thay đổi code phía client.</p>
       </div>
 
       <div class="stats-row">
         <div class="stat-card">
           <div class="stat-value">3.4×</div>
-          <div class="stat-label">HTML reduction</div>
+          <div class="stat-label">Giảm HTML</div>
         </div>
         <div class="stat-card">
           <div class="stat-value">3.5×</div>
-          <div class="stat-label">CSS reduction</div>
+          <div class="stat-label">Giảm CSS</div>
         </div>
         <div class="stat-card">
           <div class="stat-value">3.6×</div>
-          <div class="stat-label">JS reduction</div>
+          <div class="stat-label">Giảm JS</div>
         </div>
         <div class="stat-card accent">
           <div class="stat-value">~70%</div>
-          <div class="stat-label">Avg size saved</div>
+          <div class="stat-label">Tiết kiệm TB</div>
         </div>
       </div>
     </div>
@@ -52,37 +52,37 @@
   <section id="comparison" class="section">
     <div class="container">
       <div class="section-heading">
-        <h2>With vs Without Compression</h2>
-        <p>Start the Docker container to test real compression ratios in DevTools.</p>
+        <h2>Có và Không Có Compression</h2>
+        <p>Khởi động Docker container để kiểm tra tỉ lệ nén thực tế trong DevTools.</p>
       </div>
 
       <div class="tip-box">
         <span>⚠️</span>
-        <span>This demo requires Docker. Run <code>docker-compose up</code> in the <code>5. Compress/</code> folder, then visit <code>http://localhost:8080</code>.</span>
+        <span>Demo này cần Docker. Chạy <code>docker-compose up</code> trong thư mục <code>5. Compress/</code>, sau đó truy cập <code>http://localhost:8080</code>.</span>
       </div>
 
       <div class="compare-grid">
         <div class="compare-card bad">
           <div class="compare-icon">✕</div>
-          <h3>No Compression</h3>
+          <h3>Không Nén</h3>
           <ul>
-            <li>Full file size transferred</li>
-            <li>Slower page load</li>
-            <li>Higher bandwidth cost</li>
-            <li>Poor mobile experience</li>
+            <li>Truyền toàn bộ kích thước file</li>
+            <li>Tải trang chậm hơn</li>
+            <li>Chi phí bandwidth cao hơn</li>
+            <li>Trải nghiệm mobile kém</li>
           </ul>
-          <a href="/no-compression/" class="btn btn-outline">Test Uncompressed</a>
+          <a href="/no-compression/" class="btn btn-outline">Test Không Nén</a>
         </div>
         <div class="compare-card good">
           <div class="compare-icon">✓</div>
-          <h3>With Gzip</h3>
+          <h3>Có Gzip</h3>
           <ul>
-            <li>60–80% smaller transfer</li>
-            <li>Faster page load</li>
-            <li>Lower bandwidth cost</li>
-            <li>Better Core Web Vitals</li>
+            <li>Truyền tải nhỏ hơn 60–80%</li>
+            <li>Tải trang nhanh hơn</li>
+            <li>Chi phí bandwidth thấp hơn</li>
+            <li>Core Web Vitals tốt hơn</li>
           </ul>
-          <a href="/" class="btn btn-primary">Test Compressed</a>
+          <a href="/" class="btn btn-primary">Test Đã Nén</a>
         </div>
       </div>
     </div>
@@ -91,28 +91,28 @@
   <section id="benefits" class="section">
     <div class="container">
       <div class="section-heading">
-        <h2>Why Compress?</h2>
+        <h2>Tại Sao Cần Nén?</h2>
       </div>
       <div class="benefits-grid">
         <div class="benefit-card">
           <div class="benefit-icon">⚡</div>
-          <h3>Faster Load</h3>
-          <p>Smaller files transfer faster over the network, improving FCP, LCP, and overall page speed.</p>
+          <h3>Tải Nhanh Hơn</h3>
+          <p>File nhỏ hơn truyền qua mạng nhanh hơn, cải thiện FCP, LCP và tốc độ trang tổng thể.</p>
         </div>
         <div class="benefit-card">
           <div class="benefit-icon">💾</div>
-          <h3>Less Bandwidth</h3>
-          <p>Reduces data transfer costs for both your hosting and your users' mobile plans.</p>
+          <h3>Tiết Kiệm Bandwidth</h3>
+          <p>Giảm chi phí truyền dữ liệu cho cả hosting lẫn gói mobile của người dùng.</p>
         </div>
         <div class="benefit-card">
           <div class="benefit-icon">📱</div>
-          <h3>Mobile-Friendly</h3>
-          <p>Especially impactful on slow 3G/4G connections where every KB matters.</p>
+          <h3>Thân Thiện Mobile</h3>
+          <p>Đặc biệt hiệu quả trên kết nối 3G/4G chậm, nơi mỗi KB đều quan trọng.</p>
         </div>
         <div class="benefit-card">
           <div class="benefit-icon">🌍</div>
-          <h3>Global Reach</h3>
-          <p>Improves experience for users far from your server where latency multiplies file size impact.</p>
+          <h3>Phạm Vi Toàn Cầu</h3>
+          <p>Cải thiện trải nghiệm cho người dùng ở xa server, nơi độ trễ nhân thêm tác động của kích thước file.</p>
         </div>
       </div>
     </div>
@@ -121,16 +121,16 @@
   <section id="implementation" class="section dark">
     <div class="container">
       <div class="section-heading">
-        <h2>Nginx Configuration</h2>
-        <p>Three steps to enable gzip compression in Nginx.</p>
+        <h2>Cấu Hình Nginx</h2>
+        <p>Ba bước để bật gzip compression trong Nginx.</p>
       </div>
 
       <div class="steps-list">
         <div class="step-item">
           <div class="step-num">1</div>
           <div class="step-body">
-            <h3>Enable Gzip in nginx.conf</h3>
-            <p>Add these directives to your <code>http</code> or <code>server</code> block.</p>
+            <h3>Bật Gzip trong nginx.conf</h3>
+            <p>Thêm các directive này vào block <code>http</code> hoặc <code>server</code>.</p>
             <pre><code>gzip on;
 gzip_comp_level 6;
 gzip_min_length 1024;
@@ -141,8 +141,8 @@ gzip_types text/plain text/css application/javascript
         <div class="step-item">
           <div class="step-num">2</div>
           <div class="step-body">
-            <h3>Verify with curl</h3>
-            <p>Check that the server responds with a compressed <code>Content-Encoding</code> header.</p>
+            <h3>Xác minh bằng curl</h3>
+            <p>Kiểm tra server trả về header <code>Content-Encoding</code> đã nén.</p>
             <pre><code>curl -H "Accept-Encoding: gzip" -I http://localhost:8080/
 # Look for: Content-Encoding: gzip</code></pre>
           </div>
@@ -150,11 +150,11 @@ gzip_types text/plain text/css application/javascript
         <div class="step-item">
           <div class="step-num">3</div>
           <div class="step-body">
-            <h3>Inspect in DevTools</h3>
-            <p>Open Network tab → click a resource → check Headers for <code>Content-Encoding: gzip</code> and compare <em>Size</em> vs <em>Transfer Size</em>.</p>
-            <pre><code># DevTools Network tab columns:
-Size          → original file size
-Transferred   → compressed size over wire</code></pre>
+            <h3>Kiểm Tra Trong DevTools</h3>
+            <p>Mở tab Network → click một tài nguyên → kiểm tra Headers xem <code>Content-Encoding: gzip</code> và so sánh <em>Size</em> với <em>Transfer Size</em>.</p>
+            <pre><code># Các cột trong tab Network:
+Size          → kích thước file gốc
+Transferred   → kích thước đã nén truyền qua mạng</code></pre>
           </div>
         </div>
       </div>
@@ -164,11 +164,11 @@ Transferred   → compressed size over wire</code></pre>
 
 <footer class="footer">
   <div class="container">
-    <p>Compression Demo — requires Docker + Nginx to see live compression.</p>
+    <p>Demo Compression — cần Docker + Nginx để xem nén thực tế.</p>
     <div class="footer-links">
-      <a href="#overview">Overview</a>
-      <a href="#comparison">Compare</a>
-      <a href="#implementation">Setup</a>
+      <a href="#overview">Tổng Quan</a>
+      <a href="#comparison">So Sánh</a>
+      <a href="#implementation">Cấu Hình</a>
     </div>
   </div>
 </footer>

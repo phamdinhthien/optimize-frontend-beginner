@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -48,7 +48,7 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../index.html" class="back">← Back</a>
+  <a href="../index.html" class="back">← Quay lại</a>
   <span class="nav-title">Tree Shaking</span>
   <span class="nav-badge">04 · JavaScript</span>
 </nav>
@@ -56,53 +56,53 @@
 <div class="demo-container">
   <div class="demo-hero">
     <h1>Tree Shaking</h1>
-    <p>Dead code elimination — only the functions you import end up in the final bundle.</p>
+    <p>Loại bỏ dead code — chỉ những hàm bạn import mới xuất hiện trong bundle cuối cùng.</p>
   </div>
 
   <div class="tip">
     <span>💡</span>
-    <span>Run <code>npm run build</code> then open <code>dist/stats-treeshaking.html</code> to visualize the bundle and confirm dead code was removed.</span>
+    <span>Chạy <code>npm run build</code> rồi mở <code>dist/stats-treeshaking.html</code> để trực quan hóa bundle và xác nhận dead code đã bị loại bỏ.</span>
   </div>
 
   <div class="section">
-    <h2>Live Demo — Used Functions</h2>
-    <p style="margin-bottom:16px">Only <code>add</code> and <code>multiply</code> are imported. The other 13 functions in <code>math.js</code> are eliminated by the bundler.</p>
+    <h2>Demo Trực Tiếp — Hàm Được Dùng</h2>
+    <p style="margin-bottom:16px">Chỉ <code>add</code> và <code>multiply</code> được import. 13 hàm còn lại trong <code>math.js</code> bị bundler loại bỏ.</p>
     <div class="input-row">
-      <label>First number</label>
+      <label>Số thứ nhất</label>
       <input class="num-input" type="number" id="num1" value="10" />
     </div>
     <div class="input-row">
-      <label>Second number</label>
+      <label>Số thứ hai</label>
       <input class="num-input" type="number" id="num2" value="5" />
     </div>
     <div class="btn-group">
-      <button class="btn btn-primary" onclick="performAdd()">Add (+)</button>
-      <button class="btn btn-secondary" onclick="performMultiply()">Multiply (×)</button>
+      <button class="btn btn-primary" onclick="performAdd()">Cộng (+)</button>
+      <button class="btn btn-secondary" onclick="performMultiply()">Nhân (×)</button>
     </div>
     <div id="result" class="result-box"></div>
   </div>
 
   <div class="section">
-    <h2>Bundle Size Comparison</h2>
+    <h2>So Sánh Kích Thước Bundle</h2>
     <div class="bundle-grid">
       <div class="bundle-card good">
-        <h3>✓ With Tree Shaking</h3>
-        <p>Only imported functions included</p>
+        <h3>✓ Có Tree Shaking</h3>
+        <p>Chỉ gồm hàm được import</p>
         <div class="size" id="treeshaking-size">~16 KB</div>
-        <p style="margin-top:6px;font-size:12px">Run <code>npm run build</code> to see exact size</p>
+        <p style="margin-top:6px;font-size:12px">Chạy <code>npm run build</code> để xem kích thước chính xác</p>
       </div>
       <div class="bundle-card bad">
-        <h3>✕ Without Tree Shaking</h3>
-        <p>All 15 functions included</p>
+        <h3>✕ Không có Tree Shaking</h3>
+        <p>Gồm toàn bộ 15 hàm</p>
         <div class="size" id="no-treeshaking-size">~85+ KB</div>
-        <p style="margin-top:6px;font-size:12px">CommonJS / side-effectful imports</p>
+        <p style="margin-top:6px;font-size:12px">CommonJS / import có side effect</p>
       </div>
     </div>
   </div>
 
   <div class="section">
-    <h2>Functions in math.js</h2>
-    <p style="margin-bottom:14px">15 functions defined, only 2 imported — the rest are tree-shaken away.</p>
+    <h2>Hàm trong math.js</h2>
+    <p style="margin-bottom:14px">15 hàm được định nghĩa, chỉ 2 được import — phần còn lại bị tree-shake loại bỏ.</p>
     <div class="fn-grid">
       <span class="fn-chip used">add()</span>
       <span class="fn-chip used">multiply()</span>
@@ -123,12 +123,12 @@
   </div>
 
   <div class="section">
-    <h2>Why it Works</h2>
+    <h2>Tại Sao Hoạt Động Được</h2>
     <ul class="bullets">
-      <li>Tree shaking requires <strong>ES Modules</strong> (<code>import</code>/<code>export</code>) — static analysis only</li>
-      <li>CommonJS (<code>require()</code>) cannot be tree-shaken because imports are dynamic</li>
-      <li>Mark side-effect-free packages with <code>"sideEffects": false</code> in <code>package.json</code></li>
-      <li>Vite/Rollup perform tree shaking automatically in production builds</li>
+      <li>Tree shaking yêu cầu <strong>ES Modules</strong> (<code>import</code>/<code>export</code>) — chỉ phân tích tĩnh</li>
+      <li>CommonJS (<code>require()</code>) không thể tree-shake vì import là động</li>
+      <li>Đánh dấu package không có side effect với <code>"sideEffects": false</code> trong <code>package.json</code></li>
+      <li>Vite/Rollup tự động thực hiện tree shaking trong production build</li>
     </ul>
   </div>
 </div>

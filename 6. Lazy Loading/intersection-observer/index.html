@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,7 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../index.html" class="back">← Back</a>
+  <a href="../index.html" class="back">← Quay lại</a>
   <span class="nav-title">Intersection Observer</span>
   <span class="nav-badge">06 · Network</span>
 </nav>
@@ -17,44 +17,44 @@
 <div class="container">
   <header>
     <h1>Intersection Observer</h1>
-    <p class="subtitle">JavaScript-powered lazy loading with full control</p>
+    <p class="subtitle">Lazy loading bằng JavaScript với toàn quyền kiểm soát</p>
   </header>
 
   <nav>
-    <a href="../index.html" class="nav-back">← All Demos</a>
+    <a href="../index.html" class="nav-back">← Tất cả Demo</a>
   </nav>
 
   <div class="browser-info">
-    <h3>Browser Support</h3>
+    <h3>Hỗ Trợ Trình Duyệt</h3>
     <p id="browser-support-status"></p>
   </div>
 
   <div class="intro">
-    <h2>How it works</h2>
-    <p>The <code>IntersectionObserver</code> API fires a callback when an element enters or leaves the viewport. We use this to trigger image loading only when the image is about to be visible.</p>
-    <p>This gives us full control over loading thresholds, animations, and error handling.</p>
+    <h2>Cách hoạt động</h2>
+    <p>API <code>IntersectionObserver</code> kích hoạt callback khi một phần tử vào hoặc rời khỏi viewport. Ta dùng điều này để trigger việc tải ảnh chỉ khi ảnh sắp hiển thị.</p>
+    <p>Điều này cho phép toàn quyền kiểm soát ngưỡng tải, animation và xử lý lỗi.</p>
   </div>
 
   <div class="controls">
-    <h3>Controls</h3>
-    <button class="btn btn-primary" onclick="toggleLazyLoading()"><span id="toggle-text">Disable Lazy Loading</span></button>
-    <button class="btn btn-secondary" onclick="reloadPage()">Reload Page</button>
-    <button class="btn btn-success" onclick="scrollToTop()">Scroll to Top</button>
-    <button class="btn btn-primary" onclick="loadAllImages()">Load All Images</button>
+    <h3>Điều Khiển</h3>
+    <button class="btn btn-primary" onclick="toggleLazyLoading()"><span id="toggle-text">Tắt Lazy Loading</span></button>
+    <button class="btn btn-secondary" onclick="reloadPage()">Tải Lại Trang</button>
+    <button class="btn btn-success" onclick="scrollToTop()">Lên Đầu Trang</button>
+    <button class="btn btn-primary" onclick="loadAllImages()">Tải Tất Cả Ảnh</button>
   </div>
 
   <div class="stats">
     <div class="stat-item">
       <span class="stat-number" id="images-loaded">0</span>
-      <span class="stat-label">Loaded</span>
+      <span class="stat-label">Đã Tải</span>
     </div>
     <div class="stat-item">
       <span class="stat-number" id="total-images">20</span>
-      <span class="stat-label">Total</span>
+      <span class="stat-label">Tổng</span>
     </div>
     <div class="stat-item">
       <span class="stat-number" id="network-saved">20</span>
-      <span class="stat-label">Saved Requests</span>
+      <span class="stat-label">Request Tiết Kiệm</span>
     </div>
     <div class="stat-item">
       <span class="stat-number" id="lazy-status">ON</span>
@@ -63,35 +63,35 @@
   </div>
 
   <div class="observer-config">
-    <h3>Observer Configuration</h3>
+    <h3>Cấu Hình Observer</h3>
     <div class="config-row">
       <label for="root-margin">Root Margin:</label>
       <select id="root-margin" onchange="updateObserverConfig()">
-        <option value="0px">0px — load only when visible</option>
-        <option value="50px" selected>50px — load 50px before visible</option>
-        <option value="100px">100px — load 100px before visible</option>
-        <option value="200px">200px — load 200px before visible</option>
+        <option value="0px">0px — tải khi vừa hiển thị</option>
+        <option value="50px" selected>50px — tải trước 50px</option>
+        <option value="100px">100px — tải trước 100px</option>
+        <option value="200px">200px — tải trước 200px</option>
       </select>
     </div>
     <div class="config-row">
       <label for="threshold">Threshold:</label>
       <select id="threshold" onchange="updateObserverConfig()">
-        <option value="0" selected>0 — any intersection</option>
-        <option value="0.1">0.1 — 10% visible</option>
-        <option value="0.5">0.5 — 50% visible</option>
-        <option value="1">1.0 — fully visible</option>
+        <option value="0" selected>0 — bất kỳ giao cắt nào</option>
+        <option value="0.1">0.1 — hiển thị 10%</option>
+        <option value="0.5">0.5 — hiển thị 50%</option>
+        <option value="1">1.0 — hiển thị hoàn toàn</option>
       </select>
     </div>
   </div>
 
   <div class="demo-info">
-    <h3>How to Test</h3>
+    <h3>Cách Kiểm Tra</h3>
     <ol>
-      <li>Open DevTools (F12) → <strong>Network tab</strong></li>
-      <li>Reload the page to clear cache</li>
-      <li>Scroll down to see images load with fade-in animation</li>
-      <li>Change the Observer configuration to see different behaviors</li>
-      <li>Toggle lazy loading to compare all-at-once vs lazy</li>
+      <li>Mở DevTools (F12) → <strong>tab Network</strong></li>
+      <li>Tải lại trang để xóa cache</li>
+      <li>Cuộn xuống để xem ảnh tải với animation fade-in</li>
+      <li>Thay đổi cấu hình Observer để thấy hành vi khác nhau</li>
+      <li>Bật/tắt lazy loading để so sánh tải toàn bộ vs lazy</li>
     </ol>
   </div>
 

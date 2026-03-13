@@ -1,10 +1,10 @@
 <template>
   <div class="counter-component">
-    <h2>Counter Demo</h2>
-    <p>Current count: {{ count }}</p>
+    <h2>Demo Đếm</h2>
+    <p>Giá trị hiện tại: {{ count }}</p>
     <div class="buttons">
-      <button @click="increment">Increment</button>
-      <button @click="decrement">Decrement</button>
+      <button @click="increment">Tăng</button>
+      <button @click="decrement">Giảm</button>
     </div>
   </div>
 </template>

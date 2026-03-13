@@ -1,29 +1,29 @@
 <template>
   <div class="home">
     <div class="hero">
-      <div class="hero-badge">Script loaded with <code>defer</code> — check DevTools Network tab</div>
+      <div class="hero-badge">Script tải với <code>defer</code> — kiểm tra tab Network trong DevTools</div>
       <h1>Async &amp; Defer</h1>
-      <p>Control when scripts download and execute relative to HTML parsing. This Vue app is loaded with <code>defer</code> by default via Vite.</p>
+      <p>Kiểm soát thời điểm script tải xuống và thực thi so với quá trình parse HTML. Vue app này được tải với <code>defer</code> mặc định qua Vite.</p>
     </div>
 
-    <div class="section-label">Script Loading Strategies</div>
+    <div class="section-label">Chiến Lược Tải Script</div>
     <div class="feature-grid">
       <div class="feature-card card-red">
         <div class="feature-icon">🚫</div>
-        <h3>Normal (Blocking)</h3>
-        <p>Pauses HTML parsing until the script downloads and executes. Delays everything.</p>
+        <h3>Bình Thường (Chặn)</h3>
+        <p>Tạm dừng parse HTML cho đến khi script tải xuống và thực thi xong. Làm trễ mọi thứ.</p>
         <div class="feature-code">&lt;script src="..."&gt;</div>
       </div>
       <div class="feature-card card-yellow">
         <div class="feature-icon">⚡</div>
         <h3>Async</h3>
-        <p>Downloads in parallel, executes immediately when ready — may run before DOM is ready.</p>
+        <p>Tải song song, thực thi ngay khi sẵn sàng — có thể chạy trước khi DOM sẵn sàng.</p>
         <div class="feature-code">&lt;script async src="..."&gt;</div>
       </div>
       <div class="feature-card card-green">
         <div class="feature-icon">✓</div>
         <h3>Defer</h3>
-        <p>Downloads in parallel, executes after HTML is fully parsed — in document order.</p>
+        <p>Tải song song, thực thi sau khi HTML được parse hoàn toàn — theo thứ tự document.</p>
         <div class="feature-code">&lt;script defer src="..."&gt;</div>
       </div>
     </div>
@@ -31,20 +31,20 @@
     <div class="tip-box">
       <span>💡</span>
       <div>
-        <strong>How to test:</strong> Open DevTools → Network tab → reload the page. Notice the external <code>script.js</code> from <code>localhost:3000</code> and its relationship to the Vue app bundle loading. Check the Waterfall view for timing.
+        <strong>Cách kiểm tra:</strong> Mở DevTools → tab Network → reload trang. Chú ý <code>script.js</code> bên ngoài từ <code>localhost:3000</code> và mối quan hệ với việc tải bundle Vue app. Xem Waterfall để thấy thời gian.
       </div>
     </div>
 
     <div class="compare-table">
-      <div class="table-heading">Quick Comparison</div>
+      <div class="table-heading">So Sánh Nhanh</div>
       <table>
         <thead>
-          <tr><th>Strategy</th><th>Blocks Parser</th><th>Execution Order</th><th>Best For</th></tr>
+          <tr><th>Chiến Lược</th><th>Chặn Parser</th><th>Thứ Tự Thực Thi</th><th>Phù Hợp Nhất</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>normal</code></td><td class="bad">Yes</td><td>Immediately</td><td>Avoid in &lt;head&gt;</td></tr>
-          <tr><td><code>async</code></td><td class="good">No</td><td>ASAP after download</td><td>Independent scripts</td></tr>
-          <tr><td><code>defer</code></td><td class="good">No</td><td>After DOM ready, in order</td><td>Most scripts</td></tr>
+          <tr><td><code>normal</code></td><td class="bad">Có</td><td>Ngay lập tức</td><td>Tránh trong &lt;head&gt;</td></tr>
+          <tr><td><code>async</code></td><td class="good">Không</td><td>Ngay khi tải xong</td><td>Script độc lập</td></tr>
+          <tr><td><code>defer</code></td><td class="good">Không</td><td>Sau khi DOM sẵn sàng, theo thứ tự</td><td>Hầu hết script</td></tr>
         </tbody>
       </table>
     </div>

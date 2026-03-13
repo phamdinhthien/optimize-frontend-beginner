@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reducing Text Input Lag — Demo</title>
+  <title>Giảm Độ Trễ Nhập Liệu — Demo</title>
   <link rel="stylesheet" href="../../demo-shared.css" />
   <style>
     /* Editor */
@@ -139,53 +139,53 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../../index.html" class="back">&larr; Back</a>
-  <span class="nav-title">Reducing Text Input Lag</span>
+  <a href="../../index.html" class="back">&larr; Quay lại</a>
+  <span class="nav-title">Giảm Độ Trễ Nhập Liệu</span>
   <span class="nav-badge">Use Case &middot; Grammarly</span>
 </nav>
 
 <div class="demo-container">
   <div class="demo-hero">
-    <h1>Reducing Text Input Lag</h1>
-    <p>How Grammarly reduced input lag by ~91% using 3 simple techniques. Each section below explains one technique with a live interactive demo.</p>
-    <a href="https://www.grammarly.com/blog/engineering/reducing-text-input-lag/" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);text-decoration:none;padding:4px 10px;border:1px solid var(--border);border-radius:6px;margin-top:8px;transition:all .15s;" onmouseover="this.style.color='var(--accent-light)';this.style.borderColor='rgba(99,102,241,.4)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">Read the original blog post &rarr;</a>
+    <h1>Giảm Độ Trễ Nhập Liệu</h1>
+    <p>Cách Grammarly giảm độ trễ nhập liệu ~91% bằng 3 kỹ thuật đơn giản. Mỗi phần bên dưới giải thích một kỹ thuật kèm demo tương tác trực tiếp.</p>
+    <a href="https://www.grammarly.com/blog/engineering/reducing-text-input-lag/" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);text-decoration:none;padding:4px 10px;border:1px solid var(--border);border-radius:6px;margin-top:8px;transition:all .15s;" onmouseover="this.style.color='var(--accent-light)';this.style.borderColor='rgba(99,102,241,.4)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">Đọc bài blog gốc &rarr;</a>
   </div>
 
   <!-- ============================================================ -->
   <!-- THE PROBLEM -->
   <!-- ============================================================ -->
   <div class="section">
-    <h2>The Problem</h2>
-    <p>Grammarly's browser extension adds underlines, a floating button, and suggestion processing on top of every text editor. On every keystroke, the extension was doing <strong>all of this synchronously</strong>:</p>
+    <h2>Vấn Đề</h2>
+    <p>Extension trình duyệt của Grammarly thêm underline, nút nổi và xử lý gợi ý lên mọi text editor. Với mỗi lần gõ phím, extension thực hiện <strong>tất cả điều này đồng bộ</strong>:</p>
 
     <div class="flow">
       <div class="flow-step bad">
-        <strong>Keystroke</strong>
-        User types
+        <strong>Gõ phím</strong>
+        Người dùng gõ
       </div>
       <span class="flow-arrow">&rarr;</span>
       <div class="flow-step bad">
-        <strong>Overlap Check</strong>
+        <strong>Kiểm tra Overlap</strong>
         Button vs text (~2ms)
       </div>
       <span class="flow-arrow">&rarr;</span>
       <div class="flow-step bad">
-        <strong>ALL Underlines</strong>
-        Recalc positions (~500ms)
+        <strong>TẤT CẢ Underline</strong>
+        Tính lại vị trí (~500ms)
       </div>
       <span class="flow-arrow">&rarr;</span>
       <div class="flow-step bad">
-        <strong>Suggestions</strong>
-        Full reprocess (~15ms)
+        <strong>Gợi Ý</strong>
+        Xử lý lại toàn bộ (~15ms)
       </div>
       <span class="flow-arrow">&rarr;</span>
       <div class="flow-step bad">
         <strong>Paint</strong>
-        Character appears
+        Ký tự hiện ra
       </div>
     </div>
 
-    <p>Total: <strong>~517ms blocked</strong> before the character appears. With 1000 underlines in long documents, the user experiences half-second delays on every single keystroke.</p>
+    <p>Tổng cộng: <strong>~517ms bị chặn</strong> trước khi ký tự xuất hiện. Với 1000 underline trong tài liệu dài, người dùng gặp độ trễ nửa giây với mỗi lần gõ phím.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -194,12 +194,12 @@
   <div class="section">
     <div class="section-title-row">
       <span class="section-num">1</span>
-      <h2>Debounce the Overlap Check &mdash; Hide Button While Typing</h2>
+      <h2>Debounce Kiểm Tra Overlap &mdash; Ẩn Nút Khi Gõ</h2>
     </div>
 
-    <p><strong>What was happening:</strong> On every keystroke, Grammarly called <code>caretRangeFromPoint()</code> — an expensive DOM API — to check if its floating button overlapped the text cursor. This cost ~2ms per keystroke.</p>
+    <p><strong>Vấn đề:</strong> Với mỗi lần gõ, Grammarly gọi <code>caretRangeFromPoint()</code> — một DOM API tốn kém — để kiểm tra xem nút nổi có chồng lên con trỏ văn bản không. Chi phí ~2ms mỗi lần gõ.</p>
 
-    <p style="margin-top:10px"><strong>The fix:</strong> Don't check overlap while typing. Simply hide the button when the user starts typing, and only show it back (with the overlap check) after the user <em>stops</em> typing for 500ms.</p>
+    <p style="margin-top:10px"><strong>Giải pháp:</strong> Không kiểm tra overlap khi đang gõ. Đơn giản ẩn nút khi người dùng bắt đầu gõ, và chỉ hiện lại (kèm kiểm tra overlap) sau khi người dùng <em>dừng</em> gõ 500ms.</p>
 
     <div class="code-block"><span class="kw">let</span> typingTimer = <span class="kw">null</span>;
 
@@ -212,16 +212,16 @@ editor.<span class="fn">addEventListener</span>(<span class="str">'keydown'</spa
   }, <span class="num">500</span>);
 });</div>
 
-    <p style="margin-top:10px"><strong>Try it:</strong> Type in the box below. Watch the green <strong>G</strong> button — it hides instantly while you type and reappears 500ms after you stop.</p>
+    <p style="margin-top:10px"><strong>Thử nghiệm:</strong> Gõ vào ô bên dưới. Chú ý nút <strong>G</strong> màu xanh — nó ẩn ngay khi bạn gõ và hiện lại sau 500ms khi bạn dừng.</p>
 
     <div class="editor-wrap" style="margin-top:10px">
-      <textarea class="editor" id="demo1-editor" placeholder="Type here... watch the green G button hide and reappear"></textarea>
+      <textarea class="editor" id="demo1-editor" placeholder="Gõ vào đây... xem nút G màu xanh ẩn và hiện lại"></textarea>
       <button class="floating-btn" id="demo1-btn">G</button>
     </div>
 
     <div class="log-panel" id="demo1-log"></div>
 
-    <p style="margin-top:12px;font-size:13px;color:var(--text-2)"><strong>Result:</strong> Saved ~2ms per keystroke. But more importantly, 9% fewer users disabled the Grammarly extension — they preferred the less-distracting experience of a button that hides during typing.</p>
+    <p style="margin-top:12px;font-size:13px;color:var(--text-2)"><strong>Kết quả:</strong> Tiết kiệm ~2ms mỗi lần gõ. Quan trọng hơn, 9% người dùng ít hủy kích hoạt extension Grammarly hơn — họ thích trải nghiệm ít phân tâm hơn của nút ẩn khi gõ.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -230,12 +230,12 @@ editor.<span class="fn">addEventListener</span>(<span class="str">'keydown'</spa
   <div class="section">
     <div class="section-title-row">
       <span class="section-num">2</span>
-      <h2>Chunked Underline Updates with requestAnimationFrame</h2>
+      <h2>Cập Nhật Underline theo Chunk với requestAnimationFrame</h2>
     </div>
 
-    <p><strong>What was happening:</strong> On every keystroke, Grammarly recalculated the position of <em>every</em> underline in the document. With 1000 underlines, each needing a DOM API call (~0.5ms each), that's <strong>500ms of blocking work</strong> per keystroke.</p>
+    <p><strong>Vấn đề:</strong> Với mỗi lần gõ, Grammarly tính lại vị trí của <em>mọi</em> underline trong tài liệu. Với 1000 underline, mỗi cái cần một DOM API call (~0.5ms), tổng cộng <strong>500ms công việc chặn</strong> mỗi lần gõ.</p>
 
-    <p style="margin-top:10px"><strong>The fix:</strong> Set a <strong>time budget</strong> per frame (e.g. 4ms). Process as many underlines as possible within that budget. When time runs out, use <code>requestAnimationFrame()</code> to schedule the rest for the next frame. Uses a <code>Set</code> to avoid duplicate processing.</p>
+    <p style="margin-top:10px"><strong>Giải pháp:</strong> Đặt <strong>time budget</strong> mỗi frame (ví dụ 4ms). Xử lý càng nhiều underline càng tốt trong budget đó. Khi hết thời gian, dùng <code>requestAnimationFrame()</code> để lên lịch phần còn lại cho frame tiếp theo. Dùng <code>Set</code> để tránh xử lý trùng.</p>
 
     <div class="code-block"><span class="kw">const</span> TIME_BUDGET = <span class="num">4</span>; <span class="cm">// ms per frame</span>
 <span class="kw">let</span> pending = <span class="kw">new</span> <span class="fn">Set</span>();  <span class="cm">// underlines that need updating</span>
@@ -254,26 +254,26 @@ editor.<span class="fn">addEventListener</span>(<span class="str">'keydown'</spa
   }
 }</div>
 
-    <p style="margin-top:10px"><strong>Try it:</strong> Click the buttons to see the difference. Each colored block = 1 underline. Watch how the <strong>chunked</strong> version processes in small batches across multiple frames instead of all at once.</p>
+    <p style="margin-top:10px"><strong>Thử nghiệm:</strong> Click các nút để thấy sự khác biệt. Mỗi block màu = 1 underline. Quan sát cách phiên bản <strong>chunked</strong> xử lý thành từng lô nhỏ trên nhiều frame thay vì tất cả cùng lúc.</p>
 
     <div class="btn-group" style="margin:12px 0">
-      <button class="btn btn-red" id="demo2-sync">Sync: Update All at Once</button>
-      <button class="btn btn-green" id="demo2-chunked">Chunked: Time-Budgeted</button>
+      <button class="btn btn-red" id="demo2-sync">Sync: Cập Nhật Tất Cả Cùng Lúc</button>
+      <button class="btn btn-green" id="demo2-chunked">Chunked: Giới Hạn Thời Gian</button>
       <button class="btn btn-secondary" id="demo2-reset">Reset</button>
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
       <div class="metric-inline">Underlines: <span class="val" id="demo2-count">1000</span></div>
-      <div class="metric-inline">Sync time: <span class="val bad" id="demo2-sync-time">—</span></div>
-      <div class="metric-inline">Chunked first-frame: <span class="val good" id="demo2-chunk-time">—</span></div>
-      <div class="metric-inline">Frames used: <span class="val" id="demo2-frames">—</span></div>
+      <div class="metric-inline">Thời gian sync: <span class="val bad" id="demo2-sync-time">—</span></div>
+      <div class="metric-inline">Frame đầu (chunked): <span class="val good" id="demo2-chunk-time">—</span></div>
+      <div class="metric-inline">Frames đã dùng: <span class="val" id="demo2-frames">—</span></div>
     </div>
 
     <div class="chunk-viz" id="demo2-viz"></div>
 
     <div class="log-panel" id="demo2-log" style="max-height:140px"></div>
 
-    <p style="margin-top:12px;font-size:13px;color:var(--text-2)"><strong>Result:</strong> First frame only blocks for ~4ms instead of ~500ms. The user sees their character appear immediately. The remaining 1000 underlines spread across ~125 frames (~2 seconds) — the UI stays fully responsive throughout. Up to <strong>50% input latency improvement</strong>.</p>
+    <p style="margin-top:12px;font-size:13px;color:var(--text-2)"><strong>Kết quả:</strong> Frame đầu chỉ chặn ~4ms thay vì ~500ms. Người dùng thấy ký tự xuất hiện ngay lập tức. 1000 underline còn lại trải đều qua ~125 frame (~2 giây) — UI vẫn hoàn toàn responsive. Cải thiện latency nhập liệu lên đến <strong>50%</strong>.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -282,14 +282,14 @@ editor.<span class="fn">addEventListener</span>(<span class="str">'keydown'</spa
   <div class="section">
     <div class="section-title-row">
       <span class="section-num">3</span>
-      <h2>Async Suggestion Processing &mdash; Buffer &amp; Debounce</h2>
+      <h2>Xử Lý Gợi Ý Async &mdash; Buffer &amp; Debounce</h2>
     </div>
 
-    <p><strong>What was happening:</strong> Suggestion updates were the <em>largest</em> latency contributor. Every keystroke triggered a full suggestion reprocess (~15ms), which also caused highlight and DOM updates.</p>
+    <p><strong>Vấn đề:</strong> Cập nhật gợi ý là yếu tố gây độ trễ lớn nhất. Mỗi lần gõ kích hoạt xử lý lại toàn bộ gợi ý (~15ms), cũng gây ra cập nhật highlight và DOM.</p>
 
-    <p style="margin-top:10px"><strong>The key insight:</strong> Users don't interact with suggestions while typing. They type a phrase, then stop and look at suggestions. So it's safe to <strong>defer</strong> all suggestion processing until after typing stops.</p>
+    <p style="margin-top:10px"><strong>Insight chính:</strong> Người dùng không tương tác với gợi ý khi đang gõ. Họ gõ một đoạn, rồi dừng và xem gợi ý. Vì vậy có thể an toàn <strong>trì hoãn</strong> toàn bộ xử lý gợi ý cho đến khi dừng gõ.</p>
 
-    <p style="margin-top:10px"><strong>The fix:</strong> Buffer text revisions during typing. Only process suggestions after a 300ms pause. This turns 15ms of blocking work per keystroke into 0ms per keystroke + one 15ms batch at the end.</p>
+    <p style="margin-top:10px"><strong>Giải pháp:</strong> Buffer các thay đổi văn bản khi gõ. Chỉ xử lý gợi ý sau khi dừng 300ms. Điều này biến 15ms công việc chặn mỗi lần gõ thành 0ms mỗi lần gõ + một lô 15ms ở cuối.</p>
 
     <div class="code-block"><span class="kw">let</span> buffer = [];
 <span class="kw">let</span> timer = <span class="kw">null</span>;
@@ -303,21 +303,21 @@ editor.<span class="fn">addEventListener</span>(<span class="str">'keydown'</spa
   }, <span class="num">300</span>);
 });</div>
 
-    <p style="margin-top:10px"><strong>Try it:</strong> Type in the box below. Watch the log — revisions are buffered during typing, then all processed at once when you stop.</p>
+    <p style="margin-top:10px"><strong>Thử nghiệm:</strong> Gõ vào ô bên dưới. Quan sát log — thay đổi được buffer khi gõ, rồi xử lý cùng lúc khi bạn dừng.</p>
 
     <div class="editor-wrap" style="margin-top:10px">
-      <textarea class="editor" id="demo3-editor" placeholder="Type a sentence here... suggestions process only after you stop"></textarea>
+      <textarea class="editor" id="demo3-editor" placeholder="Gõ một câu vào đây... gợi ý chỉ xử lý sau khi bạn dừng"></textarea>
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-      <div class="metric-inline">Buffered revisions: <span class="val" id="demo3-buffered">0</span></div>
-      <div class="metric-inline">Suggestions processed: <span class="val good" id="demo3-processed">0</span></div>
-      <div class="metric-inline">Blocking work during typing: <span class="val good" id="demo3-blocked">0ms</span></div>
+      <div class="metric-inline">Thay đổi đã buffer: <span class="val" id="demo3-buffered">0</span></div>
+      <div class="metric-inline">Gợi ý đã xử lý: <span class="val good" id="demo3-processed">0</span></div>
+      <div class="metric-inline">Công việc chặn khi gõ: <span class="val good" id="demo3-blocked">0ms</span></div>
     </div>
 
     <div class="log-panel" id="demo3-log"></div>
 
-    <p style="margin-top:12px;font-size:13px;color:var(--text-2)"><strong>Result:</strong> Eliminated the largest lag contributor from the keystroke handler entirely. Combined with techniques 1 and 2, this brought total input lag down by <strong>~91%</strong>.</p>
+    <p style="margin-top:12px;font-size:13px;color:var(--text-2)"><strong>Kết quả:</strong> Loại bỏ hoàn toàn yếu tố gây độ trễ lớn nhất khỏi keystroke handler. Kết hợp với kỹ thuật 1 và 2, tổng độ trễ nhập liệu giảm <strong>~91%</strong>.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -326,69 +326,69 @@ editor.<span class="fn">addEventListener</span>(<span class="str">'keydown'</spa
   <div class="section">
     <div class="section-title-row">
       <span class="section-num" style="background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.3);color:var(--green);">&#10003;</span>
-      <h2>All 3 Techniques Combined</h2>
+      <h2>Kết Hợp Cả 3 Kỹ Thuật</h2>
     </div>
 
-    <p>Here's what the optimized keystroke handler looks like with all three techniques applied:</p>
+    <p>Đây là keystroke handler đã tối ưu với cả ba kỹ thuật được áp dụng:</p>
 
     <div class="flow" style="margin-top:14px">
       <div class="flow-step good">
-        <strong>Keystroke</strong>
-        User types
+        <strong>Gõ phím</strong>
+        Người dùng gõ
       </div>
       <span class="flow-arrow">&rarr;</span>
       <div class="flow-step good">
-        <strong>Hide Button</strong>
-        Instant (~0ms)
+        <strong>Ẩn Nút</strong>
+        Tức thì (~0ms)
       </div>
       <span class="flow-arrow">&rarr;</span>
       <div class="flow-step good">
         <strong>Chunk Underlines</strong>
-        ~4ms budget
+        Budget ~4ms
       </div>
       <span class="flow-arrow">&rarr;</span>
       <div class="flow-step good">
         <strong>Buffer Revision</strong>
-        O(1) push
+        Push O(1)
       </div>
       <span class="flow-arrow">&rarr;</span>
       <div class="flow-step good">
         <strong>Paint</strong>
-        Character appears!
+        Ký tự hiện ra!
       </div>
     </div>
 
-    <p style="margin-top:10px"><strong>After typing stops (300-500ms later):</strong></p>
+    <p style="margin-top:10px"><strong>Sau khi dừng gõ (300-500ms sau):</strong></p>
 
     <div class="flow" style="margin-top:6px">
       <div class="flow-step" style="border-color:rgba(99,102,241,.3);background:rgba(99,102,241,.06)">
-        <strong>Overlap Check</strong>
-        Button reappears
+        <strong>Kiểm tra Overlap</strong>
+        Nút hiện lại
       </div>
       <span class="flow-arrow">+</span>
       <div class="flow-step" style="border-color:rgba(99,102,241,.3);background:rgba(99,102,241,.06)">
-        <strong>Remaining Underlines</strong>
-        Finish via rAF
+        <strong>Underline còn lại</strong>
+        Hoàn tất qua rAF
       </div>
       <span class="flow-arrow">+</span>
       <div class="flow-step" style="border-color:rgba(99,102,241,.3);background:rgba(99,102,241,.06)">
-        <strong>Process Suggestions</strong>
-        Batch all revisions
+        <strong>Xử Lý Gợi Ý</strong>
+        Batch toàn bộ thay đổi
       </div>
     </div>
 
-    <p style="margin-top:14px"><strong>Try the final result:</strong> Type fast in the editor. The latency meter shows how long each keystroke blocks the main thread.</p>
+    <p style="margin-top:14px"><strong>Thử kết quả cuối:</strong> Gõ nhanh trong editor. Đồng hồ đo latency cho thấy mỗi lần gõ chặn main thread bao lâu.</p>
 
     <div class="editor-wrap" style="margin-top:10px">
       <div class="underline-layer" id="demo-final-underlines"></div>
-      <textarea class="editor" id="demo-final-editor" placeholder="Type fast here to see ~4ms latency instead of ~167ms..."></textarea>
+      <textarea class="editor" id="demo-final-editor" placeholder="Gõ nhanh ở đây để thấy latency ~4ms thay vì ~167ms..."></textarea>
       <button class="floating-btn" id="demo-final-btn">G</button>
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-      <div class="metric-inline">Last keystroke: <span class="val good" id="final-last">—</span></div>
-      <div class="metric-inline">Avg latency: <span class="val good" id="final-avg">—</span></div>
-      <div class="metric-inline">Keystrokes: <span class="val" id="final-count">0</span></div>
+      <div class="metric-inline">Lần gõ cuối: <span class="val good" id="final-last">—</span></div>
+      <div class="metric-inline">Latency TB: <span class="val good" id="final-avg">—</span></div>
+      <div class="metric-inline">Số lần gõ: <span class="val" id="final-count">0</span></div>
     </div>
 
     <div class="log-panel" id="demo-final-log" style="max-height:120px"></div>
@@ -400,14 +400,14 @@ editor.<span class="fn">addEventListener</span>(<span class="str">'keydown'</spa
   <div class="section">
     <div class="section-title-row">
       <span class="section-num" style="background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.3);color:var(--green);">&#10003;</span>
-      <h2>Key Takeaways</h2>
+      <h2>Điểm Cốt Lõi</h2>
     </div>
     <ul class="bullets">
-      <li><strong>Don't do work the user won't see</strong> — If the user is actively typing, they're not looking at the button position or reading suggestions. Defer that work.</li>
-      <li><strong>Break long tasks into chunks</strong> — Use a time budget + <code>requestAnimationFrame</code> to spread work across frames. The browser stays responsive because you yield between chunks.</li>
-      <li><strong>Debounce expensive operations</strong> — Buffer inputs and batch-process them after a pause. This turns N expensive calls into 1.</li>
-      <li><strong>Measure with rAF</strong> — Use <code>performance.now()</code> at keydown and in the next <code>requestAnimationFrame</code> to measure real input-to-paint latency.</li>
-      <li><strong>Quick wins build momentum</strong> — Technique 1 (hiding the button) was a simple UX change that delivered immediate measurable improvement before tackling the harder problems.</li>
+      <li><strong>Không làm công việc người dùng sẽ không thấy</strong> — Khi người dùng đang gõ tích cực, họ không nhìn vị trí nút hay đọc gợi ý. Trì hoãn công việc đó.</li>
+      <li><strong>Chia long task thành chunk</strong> — Dùng time budget + <code>requestAnimationFrame</code> để trải công việc qua nhiều frame. Trình duyệt giữ responsive vì bạn nhường giữa các chunk.</li>
+      <li><strong>Debounce các thao tác tốn kém</strong> — Buffer input và xử lý theo lô sau khi dừng. Điều này biến N lần gọi tốn kém thành 1.</li>
+      <li><strong>Đo bằng rAF</strong> — Dùng <code>performance.now()</code> tại keydown và trong <code>requestAnimationFrame</code> tiếp theo để đo latency thực từ nhập liệu đến paint.</li>
+      <li><strong>Thắng lợi nhanh tạo đà</strong> — Kỹ thuật 1 (ẩn nút) là một thay đổi UX đơn giản mang lại cải thiện đo được ngay trước khi giải quyết các vấn đề khó hơn.</li>
     </ul>
   </div>
 </div>
@@ -450,7 +450,7 @@ function clearLog(panelId) {
 
     // Instantly collapse button — no expensive work
     btn.classList.add('collapsed');
-    addLog(logId, `[keystroke ${n}] Button collapsed instantly (0ms work)`, 'highlight');
+    addLog(logId, `[keystroke ${n}] Nút ẩn ngay (0ms công việc)`, 'highlight');
 
     clearTimeout(timer);
     timer = setTimeout(() => {
@@ -459,7 +459,7 @@ function clearLog(panelId) {
       busyWait(2);
       const elapsed = (performance.now() - start).toFixed(1);
       btn.classList.remove('collapsed');
-      addLog(logId, `[after 500ms pause] Overlap check ran (${elapsed}ms) — button shown`, 'info');
+      addLog(logId, `[sau 500ms dừng] Kiểm tra overlap chạy (${elapsed}ms) — nút hiện lại`, 'info');
     }, 500);
   });
 })();
@@ -500,7 +500,7 @@ function clearLog(panelId) {
   // SYNC: process all at once
   document.getElementById('demo2-sync').addEventListener('click', () => {
     resetViz();
-    addLog(logId, 'SYNC: Processing all ' + TOTAL + ' underlines at once...', 'warn');
+    addLog(logId, 'SYNC: Đang xử lý tất cả ' + TOTAL + ' underline cùng lúc...', 'warn');
     const start = performance.now();
 
     for (let i = 0; i < TOTAL; i++) {
@@ -511,14 +511,14 @@ function clearLog(panelId) {
     const elapsed = (performance.now() - start).toFixed(1);
     document.getElementById('demo2-sync-time').textContent = elapsed + 'ms';
     document.getElementById('demo2-frames').textContent = '1 (all blocked)';
-    addLog(logId, `Done! Blocked main thread for ${elapsed}ms`, 'warn');
-    addLog(logId, `User cannot interact until this finishes.`, 'warn');
+    addLog(logId, `Xong! Chặn main thread ${elapsed}ms`, 'warn');
+    addLog(logId, `Người dùng không thể tương tác cho đến khi xong.`, 'warn');
   });
 
   // CHUNKED: time-budgeted with rAF
   document.getElementById('demo2-chunked').addEventListener('click', () => {
     resetViz();
-    addLog(logId, 'CHUNKED: Starting with ' + TIME_BUDGET_MS + 'ms budget per frame...', 'highlight');
+    addLog(logId, 'CHUNKED: Bắt đầu với budget ' + TIME_BUDGET_MS + 'ms mỗi frame...', 'highlight');
 
     const pending = new Set();
     for (let i = 0; i < TOTAL; i++) pending.add(i);
@@ -546,7 +546,7 @@ function clearLog(panelId) {
         document.getElementById('demo2-chunk-time').textContent = frameTime + 'ms';
       }
 
-      addLog(logId, `  Frame ${frameCount}: processed ${processed} underlines in ${frameTime}ms (${pending.size} remaining)`, 'info');
+      addLog(logId, `  Frame ${frameCount}: xử lý ${processed} underline trong ${frameTime}ms (còn ${pending.size})`, 'info');
 
       // Mark next batch as active
       let count = 0;
@@ -559,8 +559,8 @@ function clearLog(panelId) {
         requestAnimationFrame(processChunk);
       } else {
         document.getElementById('demo2-frames').textContent = frameCount + ' frames';
-        addLog(logId, `All done in ${frameCount} frames! First frame only blocked ${firstFrameTime}ms.`, 'highlight');
-        addLog(logId, `Browser stayed responsive between frames.`, 'highlight');
+        addLog(logId, `Xong! ${frameCount} frame. Frame đầu chỉ chặn ${firstFrameTime}ms.`, 'highlight');
+        addLog(logId, `Trình duyệt vẫn responsive giữa các frame.`, 'highlight');
       }
     }
 
@@ -590,12 +590,12 @@ function clearLog(panelId) {
     buffer.push(keystrokeNum);
     bufferedEl.textContent = buffer.length;
     blockedEl.textContent = '0ms';
-    addLog(logId, `[keystroke ${keystrokeNum}] Buffered revision (no processing — 0ms blocked)`, 'highlight');
+    addLog(logId, `[keystroke ${keystrokeNum}] Đã buffer revision (không xử lý — 0ms bị chặn)`, 'highlight');
 
     clearTimeout(timer);
     timer = setTimeout(() => {
       const count = buffer.length;
-      addLog(logId, `[300ms pause detected] Processing ${count} buffered revisions...`, 'info');
+      addLog(logId, `[phát hiện dừng 300ms] Đang xử lý ${count} revision đã buffer...`, 'info');
 
       const start = performance.now();
       busyWait(15); // simulate suggestion processing
@@ -603,8 +603,8 @@ function clearLog(panelId) {
 
       totalProcessed += count;
       processedEl.textContent = totalProcessed;
-      addLog(logId, `  Processed ${count} revisions in ${elapsed}ms (ran ONCE, not ${count} times)`, 'info');
-      addLog(logId, `  Saved: ${count} x 15ms = ${count * 15}ms of blocking work`, 'highlight');
+      addLog(logId, `  Xử lý ${count} revision trong ${elapsed}ms (chạy 1 lần, không phải ${count} lần)`, 'info');
+      addLog(logId, `  Tiết kiệm: ${count} x 15ms = ${count * 15}ms công việc chặn`, 'highlight');
 
       buffer = [];
       bufferedEl.textContent = '0';
@@ -688,7 +688,7 @@ function clearLog(panelId) {
     suggTimer = setTimeout(() => {
       busyWait(15);
       const count = suggBuffer.length;
-      addLog(logId, `[idle] Processed ${count} buffered suggestions + overlap check`, 'info');
+      addLog(logId, `[nhàn rỗi] Xử lý ${count} gợi ý đã buffer + kiểm tra overlap`, 'info');
       suggBuffer = [];
     }, 300);
   }
@@ -716,7 +716,7 @@ function clearLog(panelId) {
       countEl.textContent = latencies.length;
 
       if (keystrokeNum <= 10 || keystrokeNum % 5 === 0) {
-        addLog(logId, `[keystroke ${keystrokeNum}] Latency: ${latency.toFixed(1)}ms (avg: ${avg.toFixed(1)}ms)`, latency > 16 ? 'warn' : 'highlight');
+        addLog(logId, `[keystroke ${keystrokeNum}] Latency: ${latency.toFixed(1)}ms (TB: ${avg.toFixed(1)}ms)`, latency > 16 ? 'warn' : 'highlight');
       }
     });
   });

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,7 +12,7 @@
 <body>
 
 <nav class="demo-nav">
-  <a href="../index.html" class="back">← Back</a>
+  <a href="../index.html" class="back">← Quay lại</a>
   <span class="nav-title">Blocking Resources</span>
   <span class="nav-badge">02 · JavaScript</span>
 </nav>
@@ -20,40 +20,40 @@
 <div class="demo-container">
   <div class="demo-hero">
     <h1>Blocking Resources</h1>
-    <p>See how render-blocking scripts and stylesheets delay page display.</p>
+    <p>Quan sát cách script và stylesheet render-blocking làm trễ hiển thị trang.</p>
   </div>
 
   <div class="tip">
     <span>⚠️</span>
-    <span>This demo requires the local Express server. Run <code>cd "2. Blocking Resource/resource-server" && npm install && node server.js</code> then reload this page.</span>
+    <span>Demo này cần Express server local. Chạy <code>cd "2. Blocking Resource/resource-server" && npm install && node server.js</code> sau đó reload trang.</span>
   </div>
 
   <div class="section">
-    <h2>How to Test</h2>
+    <h2>Cách Kiểm Tra</h2>
     <ol class="steps">
-      <li>Start the resource server (<code>node server.js</code> in <code>resource-server/</code>)</li>
-      <li>Open DevTools → <strong>Network tab</strong>, disable cache</li>
-      <li>Reload this page and observe the waterfall</li>
-      <li>Notice how the external CSS and JS block HTML parsing until they finish loading</li>
-      <li>Compare load time with and without the blocking resources</li>
+      <li>Khởi động resource server (<code>node server.js</code> trong <code>resource-server/</code>)</li>
+      <li>Mở DevTools → <strong>tab Network</strong>, tắt cache</li>
+      <li>Reload trang và quan sát waterfall</li>
+      <li>Chú ý cách CSS và JS ngoài chặn việc parse HTML cho đến khi tải xong</li>
+      <li>So sánh thời gian tải khi có và không có blocking resource</li>
     </ol>
   </div>
 
   <div class="section">
-    <h2>Browser Rendering Pipeline</h2>
+    <h2>Luồng Render</h2>
     <ul class="bullets">
-      <li><strong>Render-blocking CSS</strong> — Browser must download and parse all CSS before constructing the Render Tree</li>
-      <li><strong>Parser-blocking JS</strong> — A <code>&lt;script&gt;</code> without <code>async</code>/<code>defer</code> halts HTML parsing until the script executes</li>
-      <li><strong>Solution</strong> — Use <code>async</code>/<code>defer</code> for scripts, inline critical CSS, and lazy-load non-critical styles</li>
+      <li><strong>CSS render-blocking</strong> — Trình duyệt phải tải và parse toàn bộ CSS trước khi xây dựng Render Tree</li>
+      <li><strong>JS parser-blocking</strong> — Thẻ <code>&lt;script&gt;</code> không có <code>async</code>/<code>defer</code> dừng việc parse HTML cho đến khi script thực thi xong</li>
+      <li><strong>Giải pháp</strong> — Dùng <code>async</code>/<code>defer</code> cho script, inline Critical CSS, và lazy-load style không quan trọng</li>
     </ul>
   </div>
 
   <div class="section">
-    <h2>DevTools Tips</h2>
+    <h2>Mẹo DevTools</h2>
     <ul class="bullets">
-      <li><strong>Network tab → Waterfall</strong> — Look for long grey bars before DOMContentLoaded fires</li>
-      <li><strong>Performance tab</strong> — Record page load and inspect Parse HTML, Evaluate Script events</li>
-      <li><strong>Coverage tab</strong> — Find unused CSS/JS that shouldn't block render</li>
+      <li><strong>Tab Network → Waterfall</strong> — Tìm các thanh xám dài trước khi DOMContentLoaded kích hoạt</li>
+      <li><strong>Tab Performance</strong> — Ghi page load và kiểm tra sự kiện Parse HTML, Evaluate Script</li>
+      <li><strong>Tab Coverage</strong> — Tìm CSS/JS không dùng mà không nên chặn render</li>
     </ul>
   </div>
 </div>
